@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet de route</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f4fd1">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#161a24;--mut:#5d6372;--line:#e3e1dc;--card:#fff;--blue:#1f4fd1;--red:#c9302c;--yel:#f4c430}
+@media(prefers-color-scheme:dark){:root{--bg:#12161f;--ink:#eef0f5;--mut:#9aa2b4;--line:#283042;--card:#1a2030;--blue:#3a63e0;--red:#e0483f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Helvetica Neue",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.band{padding:clamp(18px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:21px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top>button{flex:none;white-space:nowrap;padding:0 14px}
+.sync{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.ok{background:#1d8a5b}.dot.wait{background:var(--yel)}.dot.err{background:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.big{background:var(--blue);color:#fff;border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.big .n{font-size:clamp(48px,12vw,80px);font-weight:800;line-height:1;white-space:nowrap}
+.big .l{opacity:.85}
+.modes{margin-top:16px;display:grid;gap:8px}
+.mode{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;font-size:15px}
+.bar{height:14px;background:rgba(255,255,255,.2);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:#fff}
+.mode .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:27px;line-height:1.1}
+.kpi span{color:var(--mut);font-size:14px}
+.stamps{display:flex;flex-wrap:wrap;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.stamp{font-family:"Courier New",Courier,monospace;font-size:15px;font-weight:700;padding:9px 12px;background:var(--sc);color:#fff;border:2px dashed rgba(255,255,255,.75);outline:3px solid var(--sc);border-radius:8px;text-transform:uppercase;text-align:center;line-height:1.15;box-shadow:0 2px 6px rgba(0,0,0,.25);margin:3px}
+.stamp small{display:block;font-size:12px;opacity:.9}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+.tabs button{flex:none}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.num{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
+.t{font-weight:600}.a{color:var(--mut);font-size:14px}
+.dur{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--yel);color:#1a1a1a;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols h3{margin:0 0 8px;font-size:17px}
+.msg{padding:10px 14px;border-radius:12px;background:var(--yel);color:#1a1a1a;margin-bottom:14px;display:none}
+.over{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.over.show{display:flex}
+.dlg{background:var(--card);border-radius:18px;padding:18px;width:min(460px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.empty{color:var(--mut);padding:14px}
+.exp{display:grid;gap:10px;justify-items:start}
+textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:none}
+.small{font-size:13px;color:var(--mut);margin:0}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Notre carnet de route</h1>
+      <p class="sub">Robin &amp; Éléonore · les stats du grand voyage</p>
+      <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">…</span></div>
+    </div>
+    <button type="button" id="setBtn" aria-label="Réglages de synchronisation">Réglages</button>
+  </div>
+  <div class="hero">
+    <div class="big">
+      <div class="l">Heures passées à bouger</div>
+      <div class="n" id="totH">–</div>
+      <div class="l" id="totL">trajets</div>
+      <div class="modes" id="modes"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+<section class="band" style="padding-top:0">
+  <h2>Tampons du passeport</h2>
+  <div class="stamps" id="stamps"></div>
+</section>
+<main class="band" style="padding-top:0">
+  <div class="msg" id="msg"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="panel"></div>
+</main>
+<section class="band exp" style="padding-top:0">
+  <h2>Exporter</h2>
+  <p class="sub">Copie toutes les stats au format texte, prêtes à coller dans une note.</p>
+  <button class="pri" type="button" id="expBtn">Copier en texte</button>
+  <textarea id="expTxt" readonly aria-label="Texte exporté"></textarea>
+</section>
+<div class="over" id="over"><form class="dlg" id="dlg"></form></div>
+<script id="seed" type="application/json">{"entries":{},"deleted":{}}</script>
+<script>
+{
+const TYPES=[{k:'train',l:'Trains'},{k:'bus',l:'Bus'},{k:'stop',l:'Auto-stop'},{k:'bateau',l:'Bateau'},{k:'avion',l:'Avion'},{k:'frontiere',l:'Frontières'},{k:'livre',l:'Livres'}];
+const MODES=TYPES.slice(0,5);
+const STC=['#1f4fd1','#c9302c','#16784f','#a8571a','#6d3fd6','#08788f'];
+const FILE='carnet-data.json',BR='donnees',API='https://api.github.com';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+
+let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
+let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
+let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
+let tab='train',edit=null,syncing=false,again=false;
+const h0=location.hash.slice(1);if(TYPES.some(t=>t.k===h0))tab=h0;
+
+const rows=()=>Object.entries(state.entries).map(([id,v])=>({id,...v}));
+const of=k=>rows().filter(r=>r.type===k).sort((a,b)=>(a.n||0)-(b.n||0));
+const parseDur=s=>{s=String(s||'').toLowerCase().replace(/\s|\./g,'');if(!s)return 0;let m;
+ if(m=s.match(/^(\d+)h(\d+)?(min|mins|mn)?$/))return +m[1]*60+(+m[2]||0);
+ if(m=s.match(/^(\d+):(\d+)$/))return +m[1]*60+ +m[2];
+ if(m=s.match(/^(\d+)(min|mins|mn|m)$/))return +m[1];
+ if(m=s.match(/^(\d+(?:,\d+)?)$/))return Math.round(parseFloat(m[1].replace(',','.'))*60);return null};
+const fmt=m=>{m=+m||0;const H=Math.floor(m/60),M=m%60;return H?H+' h'+(M?' '+String(M).padStart(2,'0'):''):M+' min'};
+const msg=t=>{const e=$('msg');e.textContent=t||'';e.style.display=t?'block':'none'};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+/* ---------- données locales ---------- */
+function commit(){ls.set('carnet-state',state);pending++;ls.set('carnet-pending',pending);render();sync()}
+function put(id,data){state.entries[id]={...data,u:Date.now()};delete state.deleted[id];commit()}
+function del(id){delete state.entries[id];state.deleted[id]=Date.now();commit()}
+
+/* ---------- synchro GitHub ---------- */
+function merge(a,b){
+ const out={entries:{},deleted:{...(b.deleted||{})}};
+ for(const[k,v]of Object.entries(a.deleted||{}))out.deleted[k]=Math.max(v,out.deleted[k]||0);
+ for(const src of[b.entries||{},a.entries||{}])for(const[k,v]of Object.entries(src)){const c=out.entries[k];if(!c||(v.u||0)>(c.u||0))out.entries[k]=v}
+ for(const k of Object.keys(out.entries))if(out.deleted[k]&&out.deleted[k]>=(out.entries[k].u||0))delete out.entries[k];
+ return out}
+const stable=o=>Array.isArray(o)?'['+o.map(stable).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}':JSON.stringify(o);
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const enc=s=>{const by=new TextEncoder().encode(s);let bin='';for(let i=0;i<by.length;i+=8192)bin+=String.fromCharCode(...by.subarray(i,i+8192));return btoa(bin)};
+const gh=(p,o={})=>fetch(API+p,{...o,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})}});
+async function ensureBranch(){
+ const r=await gh(`/repos/${cfg.repo}/branches/${BR}`);if(r.ok)return false;if(r.status!==404)throw new Error('http'+r.status);
+ const repo=await gh(`/repos/${cfg.repo}`);if(!repo.ok)throw new Error('http'+repo.status);
+ const def=(await repo.json()).default_branch;
+ const ref=await gh(`/repos/${cfg.repo}/git/ref/heads/${def}`);if(!ref.ok)throw new Error('http'+ref.status);
+ const c=await gh(`/repos/${cfg.repo}/git/refs`,{method:'POST',body:JSON.stringify({ref:'refs/heads/'+BR,sha:(await ref.json()).object.sha})});
+ if(!c.ok&&c.status!==422)throw new Error('http'+c.status);return true}
+async function sync(){
+ if(!cfg.token||!cfg.repo){syncState='off';showSync();return}
+ if(syncing){again=true;return}
+ if(!navigator.onLine){syncState='offline';showSync();return}
+ syncing=true;syncState='busy';showSync();
+ try{
+  for(let i=0;i<4;i++){
+   const r=await gh(`/repos/${cfg.repo}/contents/${FILE}?ref=${BR}`);
+   let remote={entries:{},deleted:{}},sha;
+   if(r.ok){const j=await r.json();sha=j.sha;remote=JSON.parse(dec(j.content))}
+   else if(r.status===404){if(await ensureBranch())continue}
+   else throw new Error('http'+r.status);
+   const sent=pending,merged=merge(state,remote);
+   state=merge(state,merged);ls.set('carnet-state',state);render();
+   if(stable(merged)===stable(remote)){pending=Math.max(0,pending-sent);break}
+   const p=await gh(`/repos/${cfg.repo}/contents/${FILE}`,{method:'PUT',body:JSON.stringify({message:'Carnet : mise à jour',content:enc(JSON.stringify(merged)),branch:BR,...(sha?{sha}:{})})});
+   if(p.ok){pending=Math.max(0,pending-sent);break}
+   if(p.status===409||p.status===422){await new Promise(z=>setTimeout(z,600+Math.random()*900));continue}
+   throw new Error('http'+p.status)}
+  ls.set('carnet-pending',pending);lastSync=Date.now();ls.set('carnet-last',lastSync);syncState='ok';syncErr='';
+ }catch(e){
+  const s=String(e.message||e);syncState=navigator.onLine?'err':'offline';
+  syncErr=/http401|http403/.test(s)?'clé GitHub refusée : vérifie-la dans Réglages':/http404/.test(s)?'dépôt introuvable : vérifie son nom dans Réglages':'réessai automatique bientôt';
+ }finally{syncing=false;showSync();if(again){again=false;setTimeout(sync,300)}}}
+function ago(t){if(!t)return 'jamais';const m=Math.round((Date.now()-t)/60000);return m<1?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'}
+function showSync(){
+ const d=$('dot'),t=$('syncTxt'),w=pending?` · ${pending} modif. en attente`:'';
+ d.className='dot '+({ok:'ok',busy:'wait',offline:'wait',err:'err',off:'err'}[syncState]||'');
+ t.textContent=syncState==='off'?'Synchro non configurée — touche Réglages':
+  syncState==='busy'?'Synchronisation…':syncState==='offline'?'Hors ligne'+w+' · envoi au retour du réseau':
+  syncState==='err'?'Erreur de synchro : '+syncErr+w:'À jour · '+ago(lastSync)+w}
+
+/* ---------- affichage ---------- */
+function renderTop(){
+ const all=rows(),legs=all.filter(r=>MODES.some(m=>m.k===r.type)),tot=legs.reduce((s,r)=>s+(+r.min||0),0);
+ $('totH').textContent=Math.round(tot/60)+' h';
+ $('totL').textContent=legs.length+' trajets · '+(Math.round(tot/60/24*10)/10).toLocaleString('fr-FR')+' jours non-stop';
+ const sums=MODES.map(m=>of(m.k).reduce((s,r)=>s+(+r.min||0),0)),max=Math.max(1,...sums);
+ $('modes').innerHTML=MODES.map((m,i)=>`<div class="mode"><span>${m.l} · ${of(m.k).length}</span><div class="bar"><i style="width:${sums[i]/max*100}%;${i===0?'background:#f4c430':''}"></i></div><span class="v">${fmt(sums[i])}</span></div>`).join('');
+ const fr=of('frontiere'),pays=new Set(fr.map(r=>(r.title||'').trim().toLowerCase()).filter(Boolean));
+ const key=r=>(r.title||'').trim().toLowerCase(),lr=of('livre').filter(r=>r.reader==='robin'),le=of('livre').filter(r=>r.reader==='eleonore');
+ const er=new Set(le.map(key)),both=lr.filter(r=>er.has(key(r))).length,longest=legs.slice().sort((a,b)=>(b.min||0)-(a.min||0))[0];
+ const k=[[fr.length,'frontières passées'],[pays.size,'pays différents'],[lr.length,'livres lus par Robin'],[le.length,'livres lus par Éléonore'],[both,'livres lus tous les deux'],
+  [longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to):'plus long trajet']];
+ $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
+}
+function renderTabs(){$('tabs').innerHTML=TYPES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
+function fields(k,r={}){
+ if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Éléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
+ if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
+ return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
+function item(r,i,extra=''){
+ let main,side=extra;
+ if(r.type==='livre')main=`<div class="t">${esc(r.title)}</div><div class="a">${esc(r.author)}</div>`;
+ else if(r.type==='frontiere')main=`<div class="t">${esc(r.title)}</div>`;
+ else{main=`<div class="t">${esc(r.from)} → ${esc(r.to||'?')}</div>`;side=`<span class="dur">${r.min?fmt(r.min):'?'}</span>`}
+ return `<li data-id="${esc(r.id)}" tabindex="0"><span class="num">${i+1}</span><div>${main}</div>${side}</li>`}
+function renderPanel(){
+ const L=of(tab);let body;
+ if(tab==='livre'){
+  const key=r=>(r.title||'').trim().toLowerCase(),set=w=>new Set(L.filter(r=>r.reader===w).map(key));
+  const col=(who,name,other)=>{const X=L.filter(r=>r.reader===who);return `<div><h3>${name} · ${X.length}</h3>${X.length?`<ol class="list">${X.map((r,i)=>item(r,i,other.has(key(r))?'<span class="tag">les deux</span>':'')).join('')}</ol>`:'<div class="empty">Aucun livre</div>'}</div>`};
+  body=`<div class="cols">${col('robin','Robin',set('eleonore'))}${col('eleonore','Éléonore',set('robin'))}</div>`;
+ }else body=L.length?`<ol class="list">${L.map((r,i)=>item(r,i)).join('')}</ol>`:'<div class="empty">Rien pour l\'instant</div>';
+ $('panel').innerHTML=`<form class="add" id="add">${fields(tab)}<button class="pri" type="submit">Ajouter</button></form>`+body}
+function render(){renderTop();renderTabs();renderPanel()}
+function read(form,k){
+ const f=new FormData(form),o={};
+ if(k==='livre'){o.title=(f.get('title')||'').trim();o.author=(f.get('author')||'').trim();o.reader=f.get('reader')}
+ else if(k==='frontiere')o.title=(f.get('title')||'').trim();
+ else{o.from=(f.get('from')||'').trim();o.to=(f.get('to')||'').trim();const m=parseDur(f.get('dur'));if(m===null){msg('Durée non comprise : écris par ex. 4h30, 45min ou 2');return null}o.min=m}
+ msg('');return o}
+const nextN=k=>Math.max(0,...of(k).map(r=>+r.n||0))+1;
+
+/* ---------- événements ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;history.replaceState(null,'','#'+tab);renderTabs();renderPanel()});
+$('panel').addEventListener('submit',e=>{
+ e.preventDefault();const o=read(e.target,tab);if(!o)return;
+ if(tab==='livre'&&o.reader==='both'){const n=nextN('livre'),t=Date.now();
+  state.entries[uid()]={...o,reader:'robin',type:'livre',n,u:t};state.entries[uid()]={...o,reader:'eleonore',type:'livre',n:n+.5,u:t};commit();return}
+ put(uid(),{...o,type:tab,n:nextN(tab)})});
+const close=()=>{$('over').classList.remove('show');edit=null};
+function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
+ $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+ $('dlg').dataset.mode='edit';$('over').classList.add('show')}
+$('panel').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li)openEdit(li.dataset.id)});
+$('over').addEventListener('click',e=>{if(e.target.id==='over'||e.target.classList.contains('cancel'))close()});
+$('dlg').addEventListener('click',async e=>{
+ if(e.target.id==='del'&&edit){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Confirmer la suppression';return}const id=edit.id;close();del(id)}
+ if(e.target.id==='syncNow'){close();sync()}});
+$('dlg').addEventListener('submit',e=>{e.preventDefault();
+ if($('dlg').dataset.mode==='cfg'){const f=new FormData(e.target);cfg={repo:(f.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),token:(f.get('token')||'').trim()};ls.set('carnet-cfg',cfg);close();sync();return}
+ if(!edit)return;const o=read(e.target,edit.type);if(!o)return;const{id,u,...rest}=edit;close();put(id,{...rest,...o})});
+$('setBtn').addEventListener('click',()=>{
+ $('dlg').innerHTML=`<h2>Synchronisation</h2>
+ <label>Dépôt privé des données (propriétaire/nom)<input name="repo" value="${esc(cfg.repo)}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+ <label>Clé d'accès GitHub<input name="token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+ <p class="small">La clé reste sur ce téléphone. Les stats sont enregistrées dans le fichier ${FILE} de la branche « ${BR} » du dépôt.</p>
+ <p class="small">Dernière synchro : ${esc(ago(lastSync))}${pending?' · '+pending+' modif. en attente':''}</p>
+ <div class="row"><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+ $('dlg').dataset.mode='cfg';$('over').classList.add('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function exportText(){
+ const out=['Stats Voyage — '+new Date().toLocaleDateString('fr-FR'),''],leg=r=>r.from+' - '+(r.to||'')+(r.min?' : '+fmt(r.min):''),bk=r=>r.title+(r.author?' de '+r.author:'');
+ const sec=(t,L,f)=>{out.push(t+' :');L.forEach((r,i)=>out.push((i+1)+'. '+f(r)));out.push('')};
+ sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Éléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
+ MODES.forEach(m=>{const L=of(m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
+ const legs=rows().filter(r=>MODES.some(m=>m.k===r.type));out.push('Total trajets : '+legs.length+' · '+fmt(legs.reduce((s,r)=>s+(+r.min||0),0)));return out.join('\n')}
+$('expBtn').addEventListener('click',async()=>{const txt=exportText(),ta=$('expTxt'),b=$('expBtn');ta.value=txt;
+ try{await navigator.clipboard.writeText(txt);ta.style.display='none';b.textContent='Copié ! Colle-le dans ta note';setTimeout(()=>b.textContent='Copier en texte',2500)}
+ catch(_){ta.style.display='block';ta.focus();ta.select();b.textContent='Sélectionne le texte et copie-le'}});
+
+window.addEventListener('online',sync);
+window.addEventListener('offline',()=>{syncState='offline';showSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+setInterval(()=>{if(document.visibilityState==='visible')sync();else showSync()},30000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();showSync();sync();
+}
+</script>
+</body>
+</html>
