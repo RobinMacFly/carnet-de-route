@@ -236,7 +236,7 @@ function renderTop(){
  const fr=of('frontiere'),pays=new Set(fr.map(r=>(r.title||'').trim().toLowerCase()).filter(Boolean));
  const key=r=>(r.title||'').trim().toLowerCase(),lr=of('livre').filter(r=>r.reader==='robin'),le=of('livre').filter(r=>r.reader==='eleonore');
  const er=new Set(le.map(key)),both=lr.filter(r=>er.has(key(r))).length,longest=legs.slice().sort((a,b)=>(b.min||0)-(a.min||0))[0];
- const k=[[fr.length,'frontières passées'],[pays.size,'pays différents'],[lr.length,'livres lus par Robin'],[le.length,'livres lus par Éléonore'],[both,'livres lus tous les deux'],
+ const k=[[fr.length,'frontières passées'],[pays.size,'pays différents'],[lr.length,'livres lus par Robin'],[le.length,'livres lus par Eléonore'],[both,'livres lus tous les deux'],
   [longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to):'plus long trajet']];
  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
@@ -252,10 +252,10 @@ function calc(r){const tot=(+r.commun||0)+(+r.perso||0),d=r.days||dim(r.month),p
 function fields(k,r={}){
  if(k==='budget'){const pr=!!r.days;return `<label>Mois<input name="month" type="month" required value="${esc(r.month||new Date().toISOString().slice(0,7))}"></label>
  <label>Dépenses compte commun (€)<input name="commun" inputmode="decimal" required placeholder="ex. 2350" value="${r.commun!=null?esc(String(r.commun).replace('.',',')):''}"></label>
- <label>Dépenses comptes perso (€)<input name="perso" inputmode="decimal" placeholder="Robin + Éléonore" value="${r.perso!=null?esc(String(r.perso).replace('.',',')):''}"></label>
+ <label>Dépenses comptes perso (€)<input name="perso" inputmode="decimal" placeholder="Robin + Eléonore" value="${r.perso!=null?esc(String(r.perso).replace('.',',')):''}"></label>
  <label class="part"><input type="checkbox" name="partial"${pr?' checked':''}> Mois partiel (départ ou retour en cours de mois)</label>
  <label>Nombre de jours de voyage ce mois-ci<input name="days" type="number" inputmode="numeric" min="1" max="31" placeholder="ex. 15" value="${pr?esc(r.days):''}"></label>`}
- if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Éléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
+ if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Eléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
  if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
  return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
 function item(r,i,extra=''){
@@ -271,7 +271,7 @@ function renderPanel(){
 function renderBooks(){
  const L=of('livre'),key=r=>(r.title||'').trim().toLowerCase(),set=w=>new Set(L.filter(r=>r.reader===w).map(key));
  const col=(who,name,other)=>{const X=L.filter(r=>r.reader===who);return `<div><h3>${name} · ${X.length}</h3>${X.length?`<ol class="list">${X.map((r,i)=>item(r,i,other.has(key(r))?'<span class="tag">les deux</span>':'')).join('')}</ol>`:'<div class="empty">Aucun livre</div>'}</div>`};
- $('books').innerHTML=addForm('livre')+`<div class="cols">${col('robin','Robin',set('eleonore'))}${col('eleonore','Éléonore',set('robin'))}</div>`}
+ $('books').innerHTML=addForm('livre')+`<div class="cols">${col('robin','Robin',set('eleonore'))}${col('eleonore','Eléonore',set('robin'))}</div>`}
 function renderBudget(){
  const L=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  let head='';
@@ -344,10 +344,10 @@ function exportText(){
  {const lg=rows().filter(r=>MODES.some(m=>m.k===r.type)),tm=lg.reduce((s,r)=>s+(+r.min||0),0),fr=of('frontiere'),B=of('budget');
   out.push('En résumé :');out.push('- '+lg.length+' trajets, '+fmt(tm)+' de transport');
   out.push('- '+fr.length+' frontières passées, '+new Set(fr.map(r=>(r.title||'').trim().toLowerCase())).size+' pays différents');
-  out.push('- Livres : '+of('livre').filter(r=>r.reader==='robin').length+' pour Robin, '+of('livre').filter(r=>r.reader==='eleonore').length+' pour Éléonore');
+  out.push('- Livres : '+of('livre').filter(r=>r.reader==='robin').length+' pour Robin, '+of('livre').filter(r=>r.reader==='eleonore').length+' pour Eléonore');
   if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.days,0);out.push('- Budget : '+eur(t)+' dépensés à deux, soit '+eur(t/2/d,1)+'/pers/jour en moyenne')}
   out.push('')}
- sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Éléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
+ sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Eléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
  MODES.forEach(m=>{const L=of(m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
  const B=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' pour 2 (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
