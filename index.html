@@ -167,10 +167,24 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='14 (3 déc.)';
+const APPV='15 (3 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
-let tab=ls.get('carnet-tab','train'),view='transport',edit=null,syncing=false,again=false;
-if(!MODES.some(m=>m.k===tab))tab='train';
+let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
+if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
+const isLeg=r=>MODES.some(m=>m.k===r.type);
+const legs=()=>rows().filter(isLeg).sort((a,b)=>(a.o??1e9)-(b.o??1e9)||(a.u||0)-(b.u||0));
+const ML={train:'Train',bus:'Bus',stop:'Auto-stop',bateau:'Bateau',avion:'Avion'};
+/* ordre logique des trajets enregistrés au départ (identifiants seulement) */
+const SEED_ORDER='tr01 tr02 tr03 bu01 st01 tr04 bu02 bu03 bu04 bu05 bu06 bu07 bu08 bu09 tr05 st02 av01 tr06 tr07 tr08 st03 tr09 st04 tr10 bu10 bu11 tr11 tr12 tr13 tr14 tr15 tr16 tr17 tr18 tr19 tr20 tr21 tr22 tr23 tr24 tr25 tr26 tr27 tr28 tr29 tr30 tr31 tr32 tr33 bu12 bu13 bu14 tr34 bu15 bu16 ba01'.split(' ');
+function ensureOrder(){
+ const all=rows().filter(isLeg);if(!all.length||all.every(r=>r.o!=null))return;
+ const norm=x=>String(x||'').trim().toLowerCase();
+ let ord=all.filter(r=>r.o!=null).sort((a,b)=>a.o-b.o);
+ if(!ord.length){ord=SEED_ORDER.map(id=>all.find(r=>r.id===id)).filter(Boolean)}
+ const rest=all.filter(r=>!ord.includes(r)).sort((a,b)=>(a.u||0)-(b.u||0)||String(a.type).localeCompare(b.type)||(a.n||0)-(b.n||0));
+ for(const r of rest){let k=-1;for(let i=ord.length-1;i>=0;i--){if(norm(ord[i].to)&&norm(ord[i].to)===norm(r.from)){k=i;break}}
+  if(k>=0&&k<ord.length-1&&norm(ord[k+1].from)===norm(r.from))k=-1;ord.splice(k>=0?k+1:ord.length,0,r)}
+ const t=Date.now();ord.forEach((e,i)=>{if(e.o!==i+1){const{id,...v}=e;state.entries[id]={...v,o:i+1,u:t}}});commit()}
 const h0=location.hash.slice(1);if(VIEWS.includes(h0))view=h0;
 
 const rows=()=>Object.entries(state.entries).map(([id,v])=>({...v,id}));
@@ -226,7 +240,7 @@ async function sync(){
    if(p.ok){pending=Math.max(0,pending-sent);break}
    if(p.status===409||p.status===422){await new Promise(z=>setTimeout(z,600+Math.random()*900));continue}
    throw new Error('http'+p.status)}
-  ls.set('carnet-pending',pending);lastSync=Date.now();ls.set('carnet-last',lastSync);syncState='ok';syncErr='';
+  ls.set('carnet-pending',pending);lastSync=Date.now();ls.set('carnet-last',lastSync);syncState='ok';syncErr='';setTimeout(ensureOrder,0);
  }catch(e){
   const s=String(e.message||e);syncState=navigator.onLine?'err':'offline';
   syncErr=/http401|http403/.test(s)?'clé GitHub refusée : vérifie-la dans Réglages':/http404/.test(s)?'dépôt introuvable : vérifie son nom dans Réglages':'réessai automatique bientôt';
@@ -265,7 +279,7 @@ function renderTop(){
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
  $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
 }
-function renderTabs(){$('tabs').innerHTML=MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
+function renderTabs(){$('tabs').innerHTML=`<button type="button" data-tab="all" class="${tab==='all'?'on':''}">Tous · ${legs().length}</button>`+MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const eur=(v,d=0)=>(Math.round(v*10**d)/10**d).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const mLabel=m=>{const[y,mm]=String(m||'').split('-');return mm?MOIS[+mm-1]+' '+y:'?'};
@@ -286,17 +300,18 @@ function fields(k,r={}){
  <label>À compter dans le mois de<input name="month" type="month" value="${esc(r.month||'')}"></label>`;
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Eléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
  if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
- return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
+ const sel=(k==='leg'||(r.id&&isLeg(r)))?`<select name="mode" aria-label="Moyen de transport">${MODES.map(m=>`<option value="${m.k}"${(r.type||'train')===m.k?' selected':''}>${ML[m.k]}</option>`).join('')}</select>`:'';
+ return sel+`<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
 function item(r,i,extra=''){
  let main,side=extra;
  if(r.type==='livre')main=`<div class="t">${esc(r.title)}</div><div class="a">${esc(r.author)}</div>`;
  else if(r.type==='frontiere')main=`<div class="t">${esc(r.title)}</div>`;
- else{main=`<div class="t">${esc(r.from)} → ${esc(r.to||'?')}</div>`;side=`<span class="dur">${r.min?fmt(r.min):'?'}</span>`}
+ else{main=`<div class="t">${esc(r.from)} → ${esc(r.to||'?')}</div>${tab==='all'?`<div class="a">${ML[r.type]||''}</div>`:''}`;side=`<span class="dur">${r.min?fmt(r.min):'?'}</span>`}
  return `<li data-id="${esc(r.id)}" tabindex="0"><span class="num">${i+1}</span><div>${main}</div>${side}</li>`}
 function addForm(k){return `<form class="add" data-k="${k}">${fields(k)}<button class="pri" type="submit">Ajouter</button></form>`}
 function renderPanel(){
- const L=of(tab);
- $('panel').innerHTML=addForm(tab)+(L.length?`<ol class="list">${L.map((r,i)=>item(r,i)).join('')}</ol>`:'<div class="empty">Rien pour l\'instant</div>')}
+ const L=tab==='all'?legs():legs().filter(r=>r.type===tab);
+ $('panel').innerHTML=addForm(tab==='all'?'leg':tab)+(L.length?`<ol class="list">${L.map((r,i)=>item(r,i)).join('')}</ol>`:'<div class="empty">Rien pour l\'instant</div>')}
 function renderBooks(){
  const L=of('livre'),key=r=>(r.title||'').trim().toLowerCase(),set=w=>new Set(L.filter(r=>r.reader===w).map(key));
  const col=(who,name,other)=>{const X=L.filter(r=>r.reader===who);return `<div><h3>${name} · ${X.length}</h3>${X.length?`<ol class="list">${X.map((r,i)=>item(r,i,other.has(key(r))?'<span class="tag">les deux</span>':'')).join('')}</ol>`:'<div class="empty">Aucun livre</div>'}</div>`};
@@ -337,7 +352,7 @@ function read(form,k){
  if(k==='bnote'){o.text=(f.get('text')||'').trim();o.amount=num(f.get('amount'));o.month=f.get('month')||'';if(!o.text){msg('Écris de quoi il s\'agit.');return null}msg('');return o}
  if(k==='livre'){o.title=(f.get('title')||'').trim();o.author=(f.get('author')||'').trim();o.reader=f.get('reader')}
  else if(k==='frontiere')o.title=(f.get('title')||'').trim();
- else{o.from=(f.get('from')||'').trim();o.to=(f.get('to')||'').trim();const m=parseDur(f.get('dur'));if(m===null){msg('Durée non comprise : écris par ex. 4h30, 45min ou 2');return null}o.min=m}
+ else{if(f.get('mode'))o.type=f.get('mode');o.from=(f.get('from')||'').trim();o.to=(f.get('to')||'').trim();const m=parseDur(f.get('dur'));if(m===null){msg('Durée non comprise : écris par ex. 4h30, 45min ou 2');return null}o.min=m}
  msg('');return o}
 const nextN=k=>Math.max(0,...of(k).map(r=>+r.n||0))+1;
 
@@ -350,13 +365,14 @@ document.querySelector('main').addEventListener('submit',e=>{
  if(k==='livre'&&o.reader==='both'){const n=nextN('livre'),t=Date.now();
   state.entries[uid()]={...o,reader:'robin',type:'livre',n,u:t};state.entries[uid()]={...o,reader:'eleonore',type:'livre',n:n+.5,u:t};commit();return}
  if(k==='budget'){const ex=of('budget').find(r=>r.month===o.month);const{id,u,...prev}=ex||{};put(ex?ex.id:'b-'+o.month,{...prev,...o,type:'budget'});return}
+ if(k==='leg'||MODES.some(m=>m.k===k)){const mo=Math.max(0,...legs().map(r=>+r.o||0));put(uid(),{type:k==='leg'?'train':k,...o,o:mo+1});return}
  put(uid(),{...o,type:k,n:nextN(k)})});
 const close=()=>{$('over').classList.remove('show');edit=null};
-function moveTo(id,pos){const r=rows().find(x=>x.id===id);if(!r)return;const L=of(r.type),i=L.findIndex(x=>x.id===id),j=Math.max(0,Math.min(L.length-1,pos));if(i===j)return;
- const[x]=L.splice(i,1);L.splice(j,0,x);const t=Date.now();L.forEach((e,k)=>{if(e.n!==k+1){const{id:eid,...rest}=e;state.entries[eid]={...rest,n:k+1,u:t}}});commit();edit=rows().find(z=>z.id===id)||edit;posUI()}
-function posUI(){const b=$('posBox');if(!b||!edit)return;const L=of(edit.type),i=L.findIndex(x=>x.id===edit.id);$('posIn').value=i+1;$('posTot').textContent=L.length;$('up').disabled=i<=0;$('down').disabled=i>=L.length-1}
+function moveTo(id,pos){const r=rows().find(x=>x.id===id);if(!r)return;const L=legs(),i=L.findIndex(x=>x.id===id),j=Math.max(0,Math.min(L.length-1,pos));if(i===j)return;
+ const[x]=L.splice(i,1);L.splice(j,0,x);const t=Date.now();L.forEach((e,k)=>{if(e.o!==k+1){const{id:eid,...rest}=e;state.entries[eid]={...rest,o:k+1,u:t}}});commit();edit=rows().find(z=>z.id===id)||edit;posUI()}
+function posUI(){const b=$('posBox');if(!b||!edit)return;const L=legs(),i=L.findIndex(x=>x.id===edit.id);$('posIn').value=i+1;$('posTot').textContent=L.length;$('up').disabled=i<=0;$('down').disabled=i>=L.length-1}
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
- const mv=MODES.some(m=>m.k===r.type)?`<div class="pos" id="posBox"><span>Position</span><input id="posIn" type="number" inputmode="numeric" min="1" aria-label="Position dans la liste"><span>/ <b id="posTot"></b></span><button type="button" id="up" aria-label="Monter">↑</button><button type="button" id="down" aria-label="Descendre">↓</button></div>`:'';
+ const mv=MODES.some(m=>m.k===r.type)?`<div class="pos" id="posBox"><span>Position (tous trajets)</span><input id="posIn" type="number" inputmode="numeric" min="1" aria-label="Position dans la liste"><span>/ <b id="posTot"></b></span><button type="button" id="up" aria-label="Monter">↑</button><button type="button" id="down" aria-label="Descendre">↓</button></div>`:'';
  $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}${mv}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
  $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget'||r.type==='bnote');$('over').classList.add('show');posUI()}
 const main=document.querySelector('main');
@@ -365,7 +381,7 @@ main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closes
 $('over').addEventListener('click',e=>{if(e.target.id==='over'||e.target.classList.contains('cancel'))close()});
 $('dlg').addEventListener('click',async e=>{
  if(e.target.id==='del'&&edit){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Confirmer la suppression';return}const id=edit.id;close();del(id)}
- const mb=e.target.closest('#up,#down');if(mb&&edit){const i=of(edit.type).findIndex(x=>x.id===edit.id);moveTo(edit.id,i+(mb.id==='up'?-1:1));return}
+ const mb=e.target.closest('#up,#down');if(mb&&edit){const i=legs().findIndex(x=>x.id===edit.id);moveTo(edit.id,i+(mb.id==='up'?-1:1));return}
  if(e.target.id==='syncNow'){close();sync()}
  if(e.target.id==='expBtn')doExport()});
 $('dlg').addEventListener('change',e=>{if(e.target.id==='posIn'&&edit){const v=parseInt(e.target.value,10);if(v>=1)moveTo(edit.id,v-1);else posUI()}});
@@ -396,7 +412,7 @@ function exportText(){
   if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.pd,0);out.push('- Budget : '+eur(t)+' dépensés au total, soit '+eur(t/d,1)+'/pers/jour en moyenne')}
   out.push('')}
  sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Eléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
- MODES.forEach(m=>{const L=of(m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
+ MODES.forEach(m=>{const L=legs().filter(r=>r.type===m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
  const B=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' au total (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+(c.sd?' + solo '+c.sd+' j '+eur(+r.soloAmt||0):'')+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
  const BN=of('bnote');if(BN.length){out.push('À ne pas oublier (budget) :');BN.forEach(r=>out.push('- '+r.text+(r.amount!=null?' : '+eur(+r.amount):'')+(r.month?' (à compter en '+mLabel(r.month)+')':'')));out.push('')}
@@ -411,6 +427,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible')sync();else showSync()},30000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&navigator.serviceWorker.controller){reloaded=true;location.reload()}})}
+if(!cfg.token)ensureOrder();
 render();showSync();sync();
 }
 </script>
