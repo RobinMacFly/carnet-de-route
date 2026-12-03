@@ -41,8 +41,8 @@ header.band{padding-bottom:6px}
 .sb{height:184px;background:var(--blue);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;overflow:hidden}
 .sb .l{font-size:15px;opacity:.85}.sb .n{font-size:52px;font-weight:800;line-height:1.05;white-space:nowrap}.sb .s{font-size:15px;opacity:.9}
 .sb .viz{margin-top:auto}
-.stk{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;background:rgba(255,255,255,.2)}
-.lg{display:flex;gap:10px;font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:#fff;padding:2px}.stk div{border-radius:5px}
+.lg{display:flex;gap:10px;font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
 .dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#f4c430}.dts svg.last .f{fill:#f4c430}
 .spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#1f4fd1}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -54,7 +54,7 @@ header.band{padding-bottom:6px}
 .kpi b{display:block;font-size:27px;line-height:1.1}
 .kpi span{color:var(--mut);font-size:14px}
 .stamps{display:flex;flex-wrap:wrap;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px}
-.stamp{font-family:"Courier New",Courier,monospace;font-size:15px;font-weight:700;padding:9px 12px;background:var(--sc);color:#fff;border:2px dashed rgba(255,255,255,.75);outline:3px solid var(--sc);border-radius:8px;text-transform:uppercase;text-align:center;line-height:1.15;box-shadow:0 2px 6px rgba(0,0,0,.25);margin:3px}
+.stamp{font-family:"Courier New",Courier,monospace;font-size:15px;font-weight:700;padding:9px 12px;background:var(--sc);color:#fff;border:2px dashed currentColor;outline:3px solid var(--sc);border-radius:8px;text-transform:uppercase;text-align:center;line-height:1.15;box-shadow:0 2px 6px rgba(0,0,0,.25);margin:3px}
 .stamp small{display:block;font-size:12px;opacity:.9}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
 .tabs button{flex:none}
@@ -62,7 +62,7 @@ button{font:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1p
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
 input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 ol.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -97,13 +97,15 @@ form.one button.pri{width:100%;margin-top:2px}
 .soon h2{margin:0;font-size:26px}
 .stamp{cursor:pointer}
 .pos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--mut)}.pos input{width:72px;text-align:center}.pos button{min-width:48px;padding:0;font-size:20px}.pos button:disabled{opacity:.35}
-.leg{grid-template-columns:1.7em 34px minmax(0,1fr) auto 34px!important;gap:8px!important;padding:8px 6px 8px 10px!important}
-.leg.nogrip{grid-template-columns:1.7em 34px minmax(0,1fr) auto!important;padding-right:12px!important}
-.mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 15%,transparent);color:var(--mc)}
-.mi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.leg{grid-template-columns:1.6em 30px minmax(0,1fr) auto 34px!important;gap:8px!important;padding:8px 6px 8px 10px!important}
+.leg.nogrip{grid-template-columns:1.6em 30px minmax(0,1fr) auto!important;padding-right:12px!important}
+.mi{width:30px;height:34px;display:grid;place-items:center}
+.mi svg{width:26px;height:26px;fill:currentColor}
 .grip{width:34px;height:44px;display:grid;place-items:center;color:var(--mut);touch-action:none;cursor:grab}
 .grip svg{width:20px;height:20px;fill:currentColor}
 li.drag{position:relative;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.18);transform:scale(1.02);border-color:var(--blue)!important}
+form.add>button.pri{grid-column:1/-1}
+form.add:has(>input:only-of-type)>button.pri,form[data-k=frontiere]>button.pri{grid-column:auto}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:10.5px;letter-spacing:-.01em}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -163,9 +165,9 @@ form:not(:has([name=solo]:checked)) label.solo{display:none}
 <script id="seed" type="application/json">{"entries":{},"deleted":{}}</script>
 <script>
 {
-const TYPES=[{k:'train',l:'Trains'},{k:'bus',l:'Bus'},{k:'stop',l:'Auto-stop'},{k:'bateau',l:'Bateau'},{k:'avion',l:'Avion'},{k:'frontiere',l:'Frontières'},{k:'livre',l:'Livres'}];
-const MODES=TYPES.slice(0,5);
-const STC=['#1f4fd1','#c9302c','#16784f','#a8571a','#6d3fd6','#08788f'];
+const TYPES=[{k:'train',l:'Trains'},{k:'bus',l:'Bus'},{k:'stop',l:'Auto-stop'},{k:'bateau',l:'Bateau'},{k:'avion',l:'Avion'},{k:'van',l:'Van'},{k:'frontiere',l:'Frontières'},{k:'livre',l:'Livres'}];
+const MODES=TYPES.slice(0,6);
+const STC=['#264653','#e76f51','#2a9d8f','#e9c46a','#8ab17d','#f4a261'],STT=['#fff','#fff','#fff','#264653','#264653','#264653'];
 const FILE='carnet-data.json',BR='donnees',API='https://api.github.com';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,20 +176,21 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='18 (3 déc.)';
+const APPV='19 (3 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
 const isLeg=r=>MODES.some(m=>m.k===r.type);
 const legs=()=>rows().filter(isLeg).sort((a,b)=>(a.o??1e9)-(b.o??1e9)||(a.u||0)-(b.u||0));
-const ML={train:'Train',bus:'Bus',stop:'Auto-stop',bateau:'Bateau',avion:'Avion'};
-const MI={train:'<path d="M7 3h10a3 3 0 0 1 3 3v8.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3z"/><path d="M7 6.5h10v4H7z"/><circle cx="8" cy="13.5" r=".9"/><circle cx="16" cy="13.5" r=".9"/><path d="M7.5 16.5 5 21.5M16.5 16.5l2.5 5M6.2 19h11.6"/>',
- bus:'<path d="M2.5 6.5a2 2 0 0 1 2-2H18l3.5 4.5v7a1 1 0 0 1-1 1h-18z"/><path d="M2.5 10h19M8 4.5V10M13.5 4.5V10"/><circle cx="7" cy="17" r="2" fill="currentColor"/><circle cx="17" cy="17" r="2" fill="currentColor"/>',
- stop:'<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-1 3h5.5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 16.2 20H7"/>',
- bateau:'<path d="M3 14.5h18l-2.8 4.5H5.8z"/><path d="M6.5 14.5V11h11v3.5M9.5 11V7.5h5V11M12 7.5V4"/><path d="M2 22c1.7 0 1.7-1 3.3-1s1.7 1 3.4 1 1.6-1 3.3-1 1.7 1 3.3 1 1.7-1 3.4-1 1.6 1 3.3 1"/>',
- avion:'<path d="M10 3.5a2 2 0 0 1 4 0V9l7 4v2l-7-2v5l2 1.5V21l-4-1-4 1v-1.5L10 18v-5l-7 2v-2l7-4z"/>'};
-const MCOL={train:'#e0a800',bus:'#1f4fd1',stop:'#1d8a5b',bateau:'#08788f',avion:'#c9302c'};
-const micon=k=>`<span class="mi" style="--mc:var(--blue)" title="${ML[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg></span>`;
+const ML={train:'Train',bus:'Bus',stop:'Auto-stop',bateau:'Bateau',avion:'Avion',van:'Van'};
+const MI={train:'<path d="M7 2.5h10a3.5 3.5 0 0 1 3.5 3.5v8.5a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5V6A3.5 3.5 0 0 1 7 2.5z"/><path d="M7 6h10v4.5H7z" fill="#fff"/><circle cx="8" cy="13.6" r="1.2" fill="#fff"/><circle cx="16" cy="13.6" r="1.2" fill="#fff"/><path d="M7.5 17 5 22M16.5 17l2.5 5M6.2 19.6h11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ bus:'<path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h13.8l3.7 4.8V16a1 1 0 0 1-1 1H2z"/><path d="M3.8 6h3.7v3.5H3.8zM9.2 6h4v3.5h-4zM15 6h2.6l2.3 3.5H15z" fill="#fff"/><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="17" r="2.6"/><circle cx="7" cy="17" r="1" fill="#fff"/><circle cx="17" cy="17" r="1" fill="#fff"/>',
+ stop:'<path d="M3.5 10.5h3.8V21H3.5zM8.6 10.5l4-7.2c1.9 0 3.2 1.4 2.6 3.6l-.9 3.1h5.4a2.3 2.3 0 0 1 2.2 2.8l-1.5 6.5A2.3 2.3 0 0 1 18.2 21H8.6z"/>',
+ bateau:'<path d="M2.5 14h19l-3 5.2h-13z"/><path d="M6.5 14v-3.8h11V14zM9.5 10.2V6.6h5v3.6zM11.2 6.6V3h1.6v3.6z"/><path d="M2 22.2c1.7 0 1.7-1 3.3-1s1.7 1 3.4 1 1.6-1 3.3-1 1.7 1 3.3 1 1.7-1 3.4-1 1.6 1 3.3 1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ avion:'<path d="M10 3.5a2 2 0 0 1 4 0V9l7 4v2l-7-2v5l2 1.5V21l-4-1-4 1v-1.5L10 18v-5l-7 2v-2l7-4z"/>',
+ van:'<rect x="5" y="2.6" width="11" height="2.2" rx="1.1"/><path d="M2 8.5A2.5 2.5 0 0 1 4.5 6h10.8c.8 0 1.5.4 2 1l2.4 3.3 1.6.6c.4.2.7.6.7 1V16a1 1 0 0 1-1 1H2z"/><path d="M4 8h4v3H4zM9.5 8h4v3h-4zM15 8h1.1l2 3H15z" fill="#fff"/><path d="M14.3 12v4" stroke="#fff" stroke-width="1"/><circle cx="6.5" cy="17" r="2.6"/><circle cx="17" cy="17" r="2.6"/><circle cx="6.5" cy="17" r="1" fill="#fff"/><circle cx="17" cy="17" r="1" fill="#fff"/>'};
+const MCOL={train:'#264653',bus:'#e76f51',stop:'#8ab17d',bateau:'#2a9d8f',avion:'#f4a261',van:'#e9c46a'};
+const micon=k=>`<span class="mi" style="color:${MCOL[k]}" title="${ML[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg></span>`;
 /* ordre logique des trajets enregistrés au départ (identifiants seulement) */
 const SEED_ORDER='tr01 tr02 tr03 bu01 st01 tr04 bu02 bu03 bu04 bu05 bu06 bu07 bu08 bu09 tr05 st02 av01 tr06 tr07 tr08 st03 tr09 st04 tr10 bu10 bu11 tr11 tr12 tr13 tr14 tr15 tr16 tr17 tr18 tr19 tr20 tr21 tr22 tr23 tr24 tr25 tr26 tr27 tr28 tr29 tr30 tr31 tr32 tr33 bu12 bu13 bu14 tr34 bu15 bu16 ba01'.split(' ');
 function ensureOrder(){
@@ -272,11 +275,11 @@ function renderTop(){
  const all=rows(),legs=all.filter(r=>MODES.some(m=>m.k===r.type)),tot=legs.reduce((s,r)=>s+(+r.min||0),0);
  const W=(b,t)=>`<div class="w"><b${/^[\d\s,.%×€h/-]+( mois| min)?$/.test(String(b))?'':' class="t2"'}>${esc(b)}</b><span>${t}</span></div>`;
  const SUM=(id,l,n,sub,viz,ws)=>{$(id).innerHTML=`<div class="sb"><div class="l">${l}</div><div class="n">${esc(n)}</div><div class="s">${sub}</div><div class="viz">${viz}</div></div><div class="w3">${ws.map(w=>W(w[0],w[1])).join('')}</div>`};
- const MC={train:'#f4c430',bus:'#ffffff',stop:'#9fb4ff',bateau:'#6ad1c0',avion:'#ffb3a7'};
+ const MC=MCOL;
  const ms=MODES.map(m=>({...m,t:of(m.k).reduce((s,r)=>s+(+r.min||0),0)})).filter(m=>m.t>0).sort((a,b)=>b.t-a.t);
  const longest=legs.slice().sort((a,b)=>(b.min||0)-(a.min||0))[0],trm=ms.find(m=>m.k==='train');
  SUM('sumTr','Heures passées à bouger',Math.round(tot/60)+' h',legs.length+' trajets · '+(Math.round(tot/60/24*10)/10).toLocaleString('fr-FR')+' jours non-stop',
-  `<div class="stk">${ms.map(m=>`<div style="flex:${m.t};background:${MC[m.k]}"></div>`).join('')}</div><div class="lg">${ms.slice(0,4).map(m=>`<span><b style="background:${MC[m.k]}"></b>${({train:'Train',bus:'Bus',stop:'Auto-stop',bateau:'Bateau',avion:'Avion'})[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}</div>`,
+  `<div class="stk">${ms.map(m=>`<div style="flex:${m.t};background:${MC[m.k]}"></div>`).join('')}</div><div class="lg">${ms.slice(0,3).map(m=>`<span><b style="background:${MC[m.k]}"></b>${ML[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}${ms.length>3?`<span>+ ${ms.length-3} autre${ms.length>4?'s':''}</span>`:''}</div>`,
   [[longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to||'?'):'plus long trajet'],[legs.length?fmt(Math.round(tot/legs.length)):'–','en moyenne par trajet'],[tot&&trm?Math.round(trm.t/tot*100)+' %':'–','du temps en train']]);
  const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n)cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
@@ -288,10 +291,10 @@ function renderTop(){
  const lastB=lv.slice().sort((a,b)=>(a.u||0)-(b.u||0)||((a.reader==='eleonore')-(b.reader==='eleonore'))||(a.n||0)-(b.n||0)).pop();
  const lastBy=lastB?(lv.some(x=>x!==lastB&&x.u===lastB.u&&x.u>1&&key(x)===key(lastB)&&x.reader!==lastB.reader)?'vous deux':lastB.reader==='eleonore'?'Eléonore':'Robin'):'';
  SUM('sumBk','Livres lus pendant le voyage',lv.length,'dont '+new Set(lv.map(key)).size+' titres différents',
-  `<div class="stk"><div style="flex:${lr.length||0.001};background:#f4c430"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#f4c430"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
+  `<div class="stk" style="background:rgba(255,255,255,.25)"><div style="flex:${lr.length||0.001};background:#f4c430"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#f4c430"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
   [[both,'lus tous les deux'],[ta?ta[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier ajout · '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
- $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
+ $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};color:${STT[i%STT.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
 }
 function renderTabs(){$('tabs').innerHTML=`<button type="button" data-tab="all" class="${tab==='all'?'on':''}">Tous · ${legs().length}</button>`+MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -315,12 +318,12 @@ function fields(k,r={}){
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Eléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
  if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
  const sel=(k==='leg'||(r.id&&isLeg(r)))?`<select name="mode" aria-label="Moyen de transport">${MODES.map(m=>`<option value="${m.k}"${(r.type||'train')===m.k?' selected':''}>${ML[m.k]}</option>`).join('')}</select>`:'';
- return sel+`<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
+ return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`+sel}
 function item(r,i,extra=''){
  let main,side=extra;
  if(r.type==='livre')main=`<div class="t">${esc(r.title)}</div><div class="a">${esc(r.author)}</div>`;
  else if(r.type==='frontiere')main=`<div class="t">${esc(r.title)}</div>`;
- else{return `<li data-id="${esc(r.id)}" tabindex="0" class="leg${tab==='all'?'':' nogrip'}"><span class="num">${i+1}</span>${micon(r.type)}<div><div class="t">${esc(r.from)} → ${esc(r.to||'?')}</div></div><span class="dur">${r.min?fmt(r.min):'?'}</span>${tab!=='all'?'':`<span class="grip" aria-label="Déplacer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`}</li>`}
+ else{return `<li data-id="${esc(r.id)}" tabindex="0" class="leg${tab==='all'?'':' nogrip'}" style="border-left:5px solid ${MCOL[r.type]}"><span class="num">${i+1}</span>${micon(r.type)}<div><div class="t">${esc(r.from)} → ${esc(r.to||'?')}</div></div><span class="dur">${r.min?fmt(r.min):'?'}</span>${tab!=='all'?'':`<span class="grip" aria-label="Déplacer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`}</li>`}
  return `<li data-id="${esc(r.id)}" tabindex="0"><span class="num">${i+1}</span><div>${main}</div>${side}</li>`}
 function addForm(k){return `<form class="add" data-k="${k}">${fields(k)}<button class="pri" type="submit">Ajouter</button></form>`}
 function renderPanel(){
