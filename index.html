@@ -46,8 +46,8 @@ header.band{padding-bottom:6px}
 .dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#f4c430}.dts svg.last .f{fill:#f4c430}
 .spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#1f4fd1}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.w{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;height:96px;overflow:hidden}
-.w b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap}.w b.t2{font-size:15px;white-space:normal;line-height:1.15}
+.w{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;height:108px;overflow:hidden}
+.w b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap}.w b.t2{white-space:normal;overflow-wrap:normal}
 .w span{font-size:12.5px;color:var(--mut);line-height:1.25;display:block;margin-top:3px}
 .kpi b.txt{font-size:20px;line-height:1.2;padding:4px 0 2px;overflow-wrap:anywhere}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -167,7 +167,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='13 (3 déc.)';
+const APPV='14 (3 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','train'),view='transport',edit=null,syncing=false,again=false;
 if(!MODES.some(m=>m.k===tab))tab='train';
@@ -261,7 +261,7 @@ function renderTop(){
  const lastBy=lastB?(lv.some(x=>x!==lastB&&x.u===lastB.u&&x.u>1&&key(x)===key(lastB)&&x.reader!==lastB.reader)?'vous deux':lastB.reader==='eleonore'?'Eléonore':'Robin'):'';
  SUM('sumBk','Livres lus pendant le voyage',lv.length,'dont '+new Set(lv.map(key)).size+' titres différents',
   `<div class="stk"><div style="flex:${lr.length||0.001};background:#f4c430"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#f4c430"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
-  [[both,'lus tous les deux'],[ta?ta[0].split(' ').slice(-1)[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier livre ajouté, par '+lastBy:'dernier livre ajouté']]);
+  [[both,'lus tous les deux'],[ta?ta[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier ajout · '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
  $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
 }
@@ -318,10 +318,13 @@ function renderBudget(){
   `<form class="add one" data-k="bnote" style="margin-top:10px">${fields('bnote')}<button class="pri" type="submit">Ajouter le rappel</button></form>`;
  $('budget').innerHTML=head+notes+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 const TITLES={transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
-function showView(){$('title').textContent=TITLES[view]||'Carnet';
+function fitW(){document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
+ while(f>11&&(w.scrollHeight>w.clientHeight+1||b.scrollWidth>b.clientWidth+1)){f--;b.style.fontSize=f+'px'}})}
+function showView(){requestAnimationFrame(fitW);$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view))}
 function render(){renderTop();renderTabs();renderPanel();renderBooks();renderBudget();showView()}
+window.addEventListener('resize',()=>requestAnimationFrame(fitW));
 function read(form,k){
  const f=new FormData(form),o={};
  if(k==='budget'){o.month=f.get('month');o.commun=num(f.get('commun'));o.perso=num(f.get('perso'))||0;
