@@ -97,6 +97,7 @@ form.one button.pri{width:100%;margin-top:2px}
 .part{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);grid-column:1/-1}
 .part input[type=checkbox]{width:22px;min-height:22px;height:22px}
 form:not(:has([name=partial]:checked)) label:has([name=days]){display:none}
+form:not(:has([name=solo]:checked)) label.solo{display:none}
 .mrow{grid-template-columns:minmax(0,1fr) auto!important}
 .mrow .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bnav button.on{color:var(--blue);font-weight:700}
@@ -159,7 +160,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='9 (3 déc.)';
+const APPV='10 (3 déc.)';
 const VIEWS=['stats','transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','train'),view='stats',edit=null,syncing=false,again=false;
 if(!MODES.some(m=>m.k===tab))tab='train';
@@ -253,13 +254,19 @@ const eur=(v,d=0)=>(Math.round(v*10**d)/10**d).toLocaleString('fr-FR',{minimumFr
 const mLabel=m=>{const[y,mm]=String(m||'').split('-');return mm?MOIS[+mm-1]+' '+y:'?'};
 const dim=m=>{const[y,mm]=String(m).split('-').map(Number);return new Date(y,mm,0).getDate()};
 const num=v=>{const x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null};
-function calc(r){const tot=(+r.commun||0)+(+r.perso||0),d=r.days||dim(r.month),pj=tot/2/d;return{tot,days:d,pj,pm:pj*dim(r.month),partial:!!r.days}}
+function calc(r){const sd=+r.soloDays||0,tot=(+r.commun||0)+(+r.perso||0)+(+r.soloAmt||0),d=r.days||dim(r.month),pd=2*(d-sd)+sd,pj=pd>0?tot/pd:0;return{tot,days:d,pd,sd,pj,pm:pj*dim(r.month),partial:!!r.days}}
 function fields(k,r={}){
  if(k==='budget'){const pr=!!r.days;return `<label>Mois<input name="month" type="month" required value="${esc(r.month||new Date().toISOString().slice(0,7))}"></label>
  <label>Dépenses compte commun (€)<input name="commun" inputmode="decimal" required placeholder="ex. 2350" value="${r.commun!=null?esc(String(r.commun).replace('.',',')):''}"></label>
  <label>Dépenses comptes perso (€)<input name="perso" inputmode="decimal" placeholder="ex. 600" value="${r.perso!=null?esc(String(r.perso).replace('.',',')):''}"></label>
  <label class="part"><input type="checkbox" name="partial"${pr?' checked':''}> Mois partiel (départ ou retour en cours de mois)</label>
- <label>Nombre de jours de voyage ce mois-ci<input name="days" type="number" inputmode="numeric" min="1" max="31" placeholder="ex. 15" value="${pr?esc(r.days):''}"></label>`}
+ <label>Nombre de jours de voyage ce mois-ci<input name="days" type="number" inputmode="numeric" min="1" max="31" placeholder="ex. 15" value="${pr?esc(r.days):''}"></label>
+ <label class="part"><input type="checkbox" name="solo"${r.soloDays?' checked':''}> Une partie du mois en solo (l'un des deux voyage seul)</label>
+ <label class="solo">Nombre de jours en solo<input name="soloDays" type="number" inputmode="numeric" min="1" max="31" placeholder="ex. 14" value="${r.soloDays?esc(r.soloDays):''}"></label>
+ <label class="solo">Dépenses pendant ces jours en solo (€)<input name="soloAmt" inputmode="decimal" placeholder="ex. 700" value="${r.soloAmt!=null?esc(String(r.soloAmt).replace('.',',')):''}"></label>`}
+ if(k==='bnote')return `<label>À ne pas oublier<input name="text" required placeholder="ex. billets de train Australie" value="${esc(r.text)}"></label>
+ <label>Montant estimé (€, facultatif)<input name="amount" inputmode="decimal" placeholder="ex. 450" value="${r.amount!=null?esc(String(r.amount).replace('.',',')):''}"></label>
+ <label>À compter dans le mois de<input name="month" type="month" value="${esc(r.month||'')}"></label>`;
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Eléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
  if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
  return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
@@ -280,13 +287,17 @@ function renderBooks(){
 function renderBudget(){
  const L=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  let head='';
- if(L.length){const C=L.map(calc),tot=C.reduce((s,c)=>s+c.tot,0),days=C.reduce((s,c)=>s+c.days,0),pj=tot/2/days,mx=Math.max(...C.map(c=>c.pj));
+ if(L.length){const C=L.map(calc),tot=C.reduce((s,c)=>s+c.tot,0),days=C.reduce((s,c)=>s+c.days,0),pds=C.reduce((s,c)=>s+c.pd,0),pj=tot/pds,mx=Math.max(...C.map(c=>c.pj));
   head=`<div class="bhero"><div class="l">Coût moyen par personne et par jour</div><div class="n">${eur(pj,1)}</div><div class="l">sur ${days} jours de voyage</div></div>
-  <div class="bkpis"><div class="kpi"><b>${eur(tot)}</b><span>dépensés à deux</span></div><div class="kpi"><b>${eur(pj*30.44)}</b><span>par personne et par mois en moyenne</span></div></div>
+  <div class="bkpis"><div class="kpi"><b>${eur(tot)}</b><span>dépensés au total</span></div><div class="kpi"><b>${eur(pj*30.44)}</b><span>par personne et par mois en moyenne</span></div></div>
   <h2 class="sec">Mois par mois</h2>
-  <ol class="list">${L.map((r,i)=>{const c=C[i];return `<li data-id="${esc(r.id)}" tabindex="0" class="mcard"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}</div><div class="a">${eur(c.tot)} à deux<br>${eur(c.pm)} par pers./mois</div></div><div class="r"><div class="big2">${eur(c.pj,1)}</div><div class="a">par pers./jour</div></div><div class="bar"><i style="width:${c.pj/mx*100}%"></i></div></li>`}).join('')}</ol>`}
+  <ol class="list">${L.map((r,i)=>{const c=C[i];return `<li data-id="${esc(r.id)}" tabindex="0" class="mcard"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}${c.sd?` <span class="tag">${c.sd} j solo</span>`:''}</div><div class="a">${eur(c.tot)} au total<br>${eur(c.pm)} par pers./mois</div></div><div class="r"><div class="big2">${eur(c.pj,1)}</div><div class="a">par pers./jour</div></div><div class="bar"><i style="width:${c.pj/mx*100}%"></i></div></li>`}).join('')}</ol>`}
  else head='<div class="empty">Aucun mois saisi pour l\'instant.</div>';
- $('budget').innerHTML=head+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
+ const N=of('bnote').sort((a,b)=>String(a.month||'9999').localeCompare(String(b.month||'9999'))),nt=N.reduce((s,r)=>s+(+r.amount||0),0);
+ const notes=`<h2 class="sec">À ne pas oublier${nt?` · ${eur(nt)}`:''}</h2><p class="small" style="margin:-6px 0 10px">Dépenses déjà payées ou prévues, à compter plus tard dans le bon mois.</p>`+
+  (N.length?`<ol class="list">${N.map(r=>`<li data-id="${esc(r.id)}" tabindex="0" class="mrow"><div><div class="t">${esc(r.text)}</div><div class="a">${r.month?'à compter en '+esc(mLabel(r.month)):'mois à définir'}</div></div><div class="r"><div class="t">${r.amount!=null?eur(+r.amount):''}</div></div></li>`).join('')}</ol>`:'')+
+  `<form class="add one" data-k="bnote" style="margin-top:10px">${fields('bnote')}<button class="pri" type="submit">Ajouter le rappel</button></form>`;
+ $('budget').innerHTML=head+notes+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 const TITLES={stats:'Stats',transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
 function showView(){$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
@@ -296,8 +307,12 @@ function read(form,k){
  const f=new FormData(form),o={};
  if(k==='budget'){o.month=f.get('month');o.commun=num(f.get('commun'));o.perso=num(f.get('perso'))||0;
   if(!/^\d{4}-\d{2}$/.test(o.month||'')||o.commun===null){msg('Indique le mois et les dépenses du compte commun.');return null}
+  if(f.get('solo')){o.soloDays=parseInt(f.get('soloDays'),10);o.soloAmt=num(f.get('soloAmt'));const D=o.days??(f.get('partial')?parseInt(f.get('days'),10):dim(o.month));
+   if(!(o.soloDays>=1)||o.soloAmt===null){msg('Indique le nombre de jours en solo et les dépenses de cette période.');return null}}else{o.soloDays=null;o.soloAmt=null}
   if(f.get('partial')){const d=parseInt(f.get('days'),10);if(!(d>=1&&d<=dim(o.month))){msg('Indique le nombre de jours de voyage pour ce mois partiel.');return null}o.days=d}else o.days=null;
+  if(o.soloDays&&o.soloDays>(o.days||dim(o.month))){msg('Les jours en solo dépassent les jours du mois.');return null}
   msg('');return o}
+ if(k==='bnote'){o.text=(f.get('text')||'').trim();o.amount=num(f.get('amount'));o.month=f.get('month')||'';if(!o.text){msg('Écris de quoi il s\'agit.');return null}msg('');return o}
  if(k==='livre'){o.title=(f.get('title')||'').trim();o.author=(f.get('author')||'').trim();o.reader=f.get('reader')}
  else if(k==='frontiere')o.title=(f.get('title')||'').trim();
  else{o.from=(f.get('from')||'').trim();o.to=(f.get('to')||'').trim();const m=parseDur(f.get('dur'));if(m===null){msg('Durée non comprise : écris par ex. 4h30, 45min ou 2');return null}o.min=m}
@@ -317,7 +332,7 @@ document.querySelector('main').addEventListener('submit',e=>{
 const close=()=>{$('over').classList.remove('show');edit=null};
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
  $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
- $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget');$('over').classList.add('show')}
+ $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget'||r.type==='bnote');$('over').classList.add('show')}
 const main=document.querySelector('main');
 main.addEventListener('click',e=>{const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)}});
@@ -350,12 +365,13 @@ function exportText(){
   out.push('En résumé :');out.push('- '+lg.length+' trajets, '+fmt(tm)+' de transport');
   out.push('- '+fr.length+' frontières passées, '+new Set(fr.map(r=>(r.title||'').trim().toLowerCase())).size+' pays différents');
   out.push('- Livres : '+of('livre').filter(r=>r.reader==='robin').length+' pour Robin, '+of('livre').filter(r=>r.reader==='eleonore').length+' pour Eléonore');
-  if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.days,0);out.push('- Budget : '+eur(t)+' dépensés à deux, soit '+eur(t/2/d,1)+'/pers/jour en moyenne')}
+  if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.pd,0);out.push('- Budget : '+eur(t)+' dépensés au total, soit '+eur(t/d,1)+'/pers/jour en moyenne')}
   out.push('')}
  sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Eléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
  MODES.forEach(m=>{const L=of(m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
  const B=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
- if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' pour 2 (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
+ if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' au total (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+(c.sd?' + solo '+c.sd+' j '+eur(+r.soloAmt||0):'')+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
+ const BN=of('bnote');if(BN.length){out.push('À ne pas oublier (budget) :');BN.forEach(r=>out.push('- '+r.text+(r.amount!=null?' : '+eur(+r.amount):'')+(r.month?' (à compter en '+mLabel(r.month)+')':'')));out.push('')}
  const legs=rows().filter(r=>MODES.some(m=>m.k===r.type));out.push('Total trajets : '+legs.length+' · '+fmt(legs.reduce((s,r)=>s+(+r.min||0),0)));return out.join('\n')}
 async function doExport(){const txt=exportText(),ta=$('expTxt'),b=$('expBtn');ta.value=txt;
  try{await navigator.clipboard.writeText(txt);ta.style.display='none';b.textContent='Copié ! Colle-le dans ta note';setTimeout(()=>{if($('expBtn'))$('expBtn').textContent='Copier tout en texte'},2500)}
