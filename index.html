@@ -117,12 +117,6 @@ form:not(:has([name=partial]:checked)) label:has([name=days]){display:none}
       </div>
       <div class="kpis" id="kpis"></div>
     </div>
-    <div class="exp">
-      <h2 class="sec">Exporter</h2>
-      <p class="sub">Copie toutes les stats au format texte, prêtes à coller dans une note.</p>
-      <button class="pri" type="button" id="expBtn">Copier en texte</button>
-      <textarea id="expTxt" readonly aria-label="Texte exporté"></textarea>
-    </div>
   </section>
   <section class="view" data-view="transport">
     <h2 class="vt">Transport</h2>
@@ -326,7 +320,8 @@ main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closes
 $('over').addEventListener('click',e=>{if(e.target.id==='over'||e.target.classList.contains('cancel'))close()});
 $('dlg').addEventListener('click',async e=>{
  if(e.target.id==='del'&&edit){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Confirmer la suppression';return}const id=edit.id;close();del(id)}
- if(e.target.id==='syncNow'){close();sync()}});
+ if(e.target.id==='syncNow'){close();sync()}
+ if(e.target.id==='expBtn')doExport()});
 $('dlg').addEventListener('submit',e=>{e.preventDefault();
  if($('dlg').dataset.mode==='cfg'){const f=new FormData(e.target);cfg={repo:(f.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),token:(f.get('token')||'').trim()};ls.set('carnet-cfg',cfg);close();sync();return}
  if(!edit)return;const o=read(e.target,edit.type);if(!o)return;const{id,u,...rest}=edit;close();put(id,{...rest,...o})});
@@ -336,20 +331,30 @@ $('setBtn').addEventListener('click',()=>{
  <label>Clé d'accès GitHub<input name="token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
  <p class="small">La clé reste sur ce téléphone. Les stats sont enregistrées dans le fichier ${FILE} de la branche « ${BR} » du dépôt.</p>
  <p class="small">Dernière synchro : ${esc(ago(lastSync))}${pending?' · '+pending+' modif. en attente':''}</p>
- <div class="row"><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+ <div class="row"><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+ <h2 class="sec" style="margin-top:14px">Exporter</h2>
+ <p class="small">Copie tout le carnet (tous les onglets) en texte, prêt à coller dans une note.</p>
+ <button type="button" id="expBtn">Copier tout en texte</button>
+ <textarea id="expTxt" readonly aria-label="Texte exporté"></textarea>`;
  $('dlg').dataset.mode='cfg';$('over').classList.add('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function exportText(){
  const out=['Stats Voyage — '+new Date().toLocaleDateString('fr-FR'),''],leg=r=>r.from+' - '+(r.to||'')+(r.min?' : '+fmt(r.min):''),bk=r=>r.title+(r.author?' de '+r.author:'');
  const sec=(t,L,f)=>{out.push(t+' :');L.forEach((r,i)=>out.push((i+1)+'. '+f(r)));out.push('')};
+ {const lg=rows().filter(r=>MODES.some(m=>m.k===r.type)),tm=lg.reduce((s,r)=>s+(+r.min||0),0),fr=of('frontiere'),B=of('budget');
+  out.push('En résumé :');out.push('- '+lg.length+' trajets, '+fmt(tm)+' de transport');
+  out.push('- '+fr.length+' frontières passées, '+new Set(fr.map(r=>(r.title||'').trim().toLowerCase())).size+' pays différents');
+  out.push('- Livres : '+of('livre').filter(r=>r.reader==='robin').length+' pour Robin, '+of('livre').filter(r=>r.reader==='eleonore').length+' pour Éléonore');
+  if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.days,0);out.push('- Budget : '+eur(t)+' dépensés à deux, soit '+eur(t/2/d,1)+'/pers/jour en moyenne')}
+  out.push('')}
  sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Éléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
  MODES.forEach(m=>{const L=of(m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
  const B=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' pour 2 (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
  const legs=rows().filter(r=>MODES.some(m=>m.k===r.type));out.push('Total trajets : '+legs.length+' · '+fmt(legs.reduce((s,r)=>s+(+r.min||0),0)));return out.join('\n')}
-$('expBtn').addEventListener('click',async()=>{const txt=exportText(),ta=$('expTxt'),b=$('expBtn');ta.value=txt;
- try{await navigator.clipboard.writeText(txt);ta.style.display='none';b.textContent='Copié ! Colle-le dans ta note';setTimeout(()=>b.textContent='Copier en texte',2500)}
- catch(_){ta.style.display='block';ta.focus();ta.select();b.textContent='Sélectionne le texte et copie-le'}});
+async function doExport(){const txt=exportText(),ta=$('expTxt'),b=$('expBtn');ta.value=txt;
+ try{await navigator.clipboard.writeText(txt);ta.style.display='none';b.textContent='Copié ! Colle-le dans ta note';setTimeout(()=>{if($('expBtn'))$('expBtn').textContent='Copier tout en texte'},2500)}
+ catch(_){ta.style.display='block';ta.focus();ta.select();b.textContent='Sélectionne le texte et copie-le'}}
 
 window.addEventListener('online',sync);
 window.addEventListener('offline',()=>{syncState='offline';showSync()});
