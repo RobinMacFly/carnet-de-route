@@ -70,7 +70,15 @@ textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,monospace;paddi
 .small{font-size:13px;color:var(--mut);margin:0}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
-h2.sec{margin:26px 0 12px}h2.vt{font-size:26px;margin:4px 0 14px}
+h2.sec{margin:26px 0 12px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:6}
+form.one{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+form.one label{font-size:14px}
+form.one button.pri{width:100%;margin-top:2px}
+.mcard{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px 12px!important;padding:14px 16px!important}
+.mcard .bar{grid-column:1/-1;height:10px;background:var(--line)}.mcard .bar i{background:var(--blue)}
+.mcard .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mcard .big2{font-size:20px;font-weight:800}
 .exp{display:grid;gap:10px;justify-items:start;margin-top:8px}
 .soon{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 20px;display:grid;gap:10px;justify-items:start}
 .soon h2{margin:0;font-size:26px}
@@ -99,7 +107,7 @@ form:not(:has([name=partial]:checked)) label:has([name=days]){display:none}
 <header class="band">
   <div class="top">
     <div>
-      <h1>Carnet de route</h1>
+      <h1 id="title">Stats</h1>
       <div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">…</span></div>
     </div>
     <button type="button" id="setBtn" aria-label="Réglages de synchronisation">Réglages</button>
@@ -119,25 +127,21 @@ form:not(:has([name=partial]:checked)) label:has([name=days]){display:none}
     </div>
   </section>
   <section class="view" data-view="transport">
-    <h2 class="vt">Transport</h2>
     <nav class="tabs" id="tabs"></nav>
     <div id="panel"></div>
   </section>
   <section class="view" data-view="frontieres">
-    <h2 class="vt">Frontières</h2>
     <div id="frForm"></div>
     <div class="stamps" id="stamps"></div>
   </section>
   <section class="view" data-view="budget">
-    <h2 class="vt">Budget</h2>
     <div id="budget"></div>
   </section>
   <section class="view" data-view="livres">
-    <h2 class="vt">Livres</h2>
     <div id="books"></div>
   </section>
-  <section class="view" data-view="tops"><div class="soon"><h2>Tops</h2><p class="sub">Vos classements du voyage arrivent bientôt.</p><span class="tag">Bientôt</span></div></section>
-  <section class="view" data-view="notes"><div class="soon"><h2>Notes</h2><p class="sub">Vos notes de voyage arrivent bientôt.</p><span class="tag">Bientôt</span></div></section>
+  <section class="view" data-view="tops"><div class="soon"><p class="sub">Vos classements du voyage arrivent bientôt.</p><span class="tag">Bientôt</span></div></section>
+  <section class="view" data-view="notes"><div class="soon"><p class="sub">Vos notes de voyage arrivent bientôt.</p><span class="tag">Bientôt</span></div></section>
 </main>
 <nav class="bnav" id="bnav"><button type="button" data-view="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button><button type="button" data-view="transport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 20l2-4M16 20l-2-4"/><circle cx="9" cy="13" r=".5"/><circle cx="15" cy="13" r=".5"/></svg><span>Transport</span></button><button type="button" data-view="frontieres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Frontières</span></button><button type="button" data-view="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>Budget</span></button><button type="button" data-view="livres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Livres</span></button><button type="button" data-view="tops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg><span>Tops</span></button><button type="button" data-view="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/></svg><span>Notes</span></button></nav>
 <div class="over" id="over"><form class="dlg" id="dlg"></form></div>
@@ -155,7 +159,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='8 (3 déc.)';
+const APPV='9 (3 déc.)';
 const VIEWS=['stats','transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','train'),view='stats',edit=null,syncing=false,again=false;
 if(!MODES.some(m=>m.k===tab))tab='train';
@@ -253,7 +257,7 @@ function calc(r){const tot=(+r.commun||0)+(+r.perso||0),d=r.days||dim(r.month),p
 function fields(k,r={}){
  if(k==='budget'){const pr=!!r.days;return `<label>Mois<input name="month" type="month" required value="${esc(r.month||new Date().toISOString().slice(0,7))}"></label>
  <label>Dépenses compte commun (€)<input name="commun" inputmode="decimal" required placeholder="ex. 2350" value="${r.commun!=null?esc(String(r.commun).replace('.',',')):''}"></label>
- <label>Dépenses comptes perso (€)<input name="perso" inputmode="decimal" placeholder="Robin + Eléonore" value="${r.perso!=null?esc(String(r.perso).replace('.',',')):''}"></label>
+ <label>Dépenses comptes perso (€)<input name="perso" inputmode="decimal" placeholder="ex. 600" value="${r.perso!=null?esc(String(r.perso).replace('.',',')):''}"></label>
  <label class="part"><input type="checkbox" name="partial"${pr?' checked':''}> Mois partiel (départ ou retour en cours de mois)</label>
  <label>Nombre de jours de voyage ce mois-ci<input name="days" type="number" inputmode="numeric" min="1" max="31" placeholder="ex. 15" value="${pr?esc(r.days):''}"></label>`}
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Eléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
@@ -279,13 +283,12 @@ function renderBudget(){
  if(L.length){const C=L.map(calc),tot=C.reduce((s,c)=>s+c.tot,0),days=C.reduce((s,c)=>s+c.days,0),pj=tot/2/days,mx=Math.max(...C.map(c=>c.pj));
   head=`<div class="bhero"><div class="l">Coût moyen par personne et par jour</div><div class="n">${eur(pj,1)}</div><div class="l">sur ${days} jours de voyage</div></div>
   <div class="bkpis"><div class="kpi"><b>${eur(tot)}</b><span>dépensés à deux</span></div><div class="kpi"><b>${eur(pj*30.44)}</b><span>par personne et par mois en moyenne</span></div></div>
-  <h2 class="sec">€ par personne et par jour</h2>
-  <div class="bars">${L.map((r,i)=>`<div class="brow"><span>${esc(mLabel(r.month).replace(/ \d+$/,''))}</span><div class="bar"><i style="width:${C[i].pj/mx*100}%"></i></div><span class="v">${eur(C[i].pj,1)}</span></div>`).join('')}</div>
-  <h2 class="sec">Détail par mois</h2>
-  <ol class="list">${L.slice().reverse().map(r=>{const c=calc(r);return `<li data-id="${esc(r.id)}" tabindex="0" class="mrow"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}</div><div class="a">${eur(c.tot)} à deux · commun ${eur(+r.commun||0)} · perso ${eur(+r.perso||0)}</div></div><div class="r"><div class="t">${eur(c.pj,1)}/j</div><div class="a">${eur(c.pm)}/mois</div></div></li>`}).join('')}</ol>`}
+  <h2 class="sec">Mois par mois</h2>
+  <ol class="list">${L.map((r,i)=>{const c=C[i];return `<li data-id="${esc(r.id)}" tabindex="0" class="mcard"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}</div><div class="a">${eur(c.tot)} à deux<br>${eur(c.pm)} par pers./mois</div></div><div class="r"><div class="big2">${eur(c.pj,1)}</div><div class="a">par pers./jour</div></div><div class="bar"><i style="width:${c.pj/mx*100}%"></i></div></li>`}).join('')}</ol>`}
  else head='<div class="empty">Aucun mois saisi pour l\'instant.</div>';
- $('budget').innerHTML=head+`<h2 class="sec">Ajouter ou corriger un mois</h2><form class="add" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
-function showView(){
+ $('budget').innerHTML=head+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
+const TITLES={stats:'Stats',transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
+function showView(){$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view))}
 function render(){renderTop();renderTabs();renderPanel();renderBooks();renderBudget();showView()}
@@ -314,7 +317,7 @@ document.querySelector('main').addEventListener('submit',e=>{
 const close=()=>{$('over').classList.remove('show');edit=null};
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
  $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
- $('dlg').dataset.mode='edit';$('over').classList.add('show')}
+ $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget');$('over').classList.add('show')}
 const main=document.querySelector('main');
 main.addEventListener('click',e=>{const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)}});
@@ -338,7 +341,7 @@ $('setBtn').addEventListener('click',()=>{
  <p class="small">Copie tout le carnet (tous les onglets) en texte, prêt à coller dans une note.</p>
  <button type="button" id="expBtn">Copier tout en texte</button>
  <textarea id="expTxt" readonly aria-label="Texte exporté"></textarea>`;
- $('dlg').dataset.mode='cfg';$('over').classList.add('show')});
+ $('dlg').dataset.mode='cfg';$('dlg').classList.remove('one');$('over').classList.add('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function exportText(){
  const out=['Stats Voyage — '+new Date().toLocaleDateString('fr-FR'),''],leg=r=>r.from+' - '+(r.to||'')+(r.min?' : '+fmt(r.min):''),bk=r=>r.title+(r.author?' de '+r.author:'');
