@@ -65,9 +65,19 @@ ol.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;
 .dlg{background:var(--card);border-radius:18px;padding:18px;width:min(460px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .empty{color:var(--mut);padding:14px}
-.exp{display:grid;gap:10px;justify-items:start}
 textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:none}
 .small{font-size:13px;color:var(--mut);margin:0}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+h2.sec{margin:26px 0 12px}h2.vt{font-size:26px;margin:4px 0 14px}
+.exp{display:grid;gap:10px;justify-items:start;margin-top:8px}
+.soon{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 20px;display:grid;gap:10px;justify-items:start}
+.soon h2{margin:0;font-size:26px}
+.stamp{cursor:pointer}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
+.bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:11.5px}
+.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--blue);font-weight:700}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -81,31 +91,43 @@ textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,monospace;paddi
     </div>
     <button type="button" id="setBtn" aria-label="Réglages de synchronisation">Réglages</button>
   </div>
-  <div class="hero">
-    <div class="big">
-      <div class="l">Heures passées à bouger</div>
-      <div class="n" id="totH">–</div>
-      <div class="l" id="totL">trajets</div>
-      <div class="modes" id="modes"></div>
-    </div>
-    <div class="kpis" id="kpis"></div>
-  </div>
 </header>
-<section class="band" style="padding-top:0">
-  <h2>Tampons du passeport</h2>
-  <div class="stamps" id="stamps"></div>
-</section>
 <main class="band" style="padding-top:0">
   <div class="msg" id="msg"></div>
-  <nav class="tabs" id="tabs"></nav>
-  <div id="panel"></div>
+  <section class="view" data-view="stats">
+    <div class="hero">
+      <div class="big">
+        <div class="l">Heures passées à bouger</div>
+        <div class="n" id="totH">–</div>
+        <div class="l" id="totL">trajets</div>
+        <div class="modes" id="modes"></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <h2 class="sec">Tampons du passeport</h2>
+    <div id="frForm"></div>
+    <div class="stamps" id="stamps"></div>
+    <div class="exp">
+      <h2 class="sec">Exporter</h2>
+      <p class="sub">Copie toutes les stats au format texte, prêtes à coller dans une note.</p>
+      <button class="pri" type="button" id="expBtn">Copier en texte</button>
+      <textarea id="expTxt" readonly aria-label="Texte exporté"></textarea>
+    </div>
+  </section>
+  <section class="view" data-view="transport">
+    <h2 class="vt">Transport</h2>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="panel"></div>
+  </section>
+  <section class="view" data-view="budget"><div class="soon"><h2>Budget</h2><p class="sub">Le suivi des dépenses arrive bientôt.</p><span class="tag">Bientôt</span></div></section>
+  <section class="view" data-view="livres">
+    <h2 class="vt">Livres</h2>
+    <div id="books"></div>
+  </section>
+  <section class="view" data-view="tops"><div class="soon"><h2>Tops</h2><p class="sub">Vos classements du voyage arrivent bientôt.</p><span class="tag">Bientôt</span></div></section>
+  <section class="view" data-view="notes"><div class="soon"><h2>Notes</h2><p class="sub">Vos notes de voyage arrivent bientôt.</p><span class="tag">Bientôt</span></div></section>
 </main>
-<section class="band exp" style="padding-top:0">
-  <h2>Exporter</h2>
-  <p class="sub">Copie toutes les stats au format texte, prêtes à coller dans une note.</p>
-  <button class="pri" type="button" id="expBtn">Copier en texte</button>
-  <textarea id="expTxt" readonly aria-label="Texte exporté"></textarea>
-</section>
+<nav class="bnav" id="bnav"><button type="button" data-view="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></button><button type="button" data-view="transport"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 20l2-4M16 20l-2-4"/><circle cx="9" cy="13" r=".5"/><circle cx="15" cy="13" r=".5"/></svg><span>Transport</span></button><button type="button" data-view="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>Budget</span></button><button type="button" data-view="livres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Livres</span></button><button type="button" data-view="tops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg><span>Tops</span></button><button type="button" data-view="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/></svg><span>Notes</span></button></nav>
 <div class="over" id="over"><form class="dlg" id="dlg"></form></div>
 <script id="seed" type="application/json">{"entries":{},"deleted":{}}</script>
 <script>
@@ -121,8 +143,10 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-let tab='train',edit=null,syncing=false,again=false;
-const h0=location.hash.slice(1);if(TYPES.some(t=>t.k===h0))tab=h0;
+const VIEWS=['stats','transport','budget','livres','tops','notes'];
+let tab=ls.get('carnet-tab','train'),view='stats',edit=null,syncing=false,again=false;
+if(!MODES.some(m=>m.k===tab))tab='train';
+const h0=location.hash.slice(1);if(VIEWS.includes(h0))view=h0;
 
 const rows=()=>Object.entries(state.entries).map(([id,v])=>({id,...v}));
 const of=k=>rows().filter(r=>r.type===k).sort((a,b)=>(a.n||0)-(b.n||0));
@@ -203,9 +227,10 @@ function renderTop(){
  const k=[[fr.length,'frontières passées'],[pays.size,'pays différents'],[lr.length,'livres lus par Robin'],[le.length,'livres lus par Éléonore'],[both,'livres lus tous les deux'],
   [longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to):'plus long trajet']];
  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
- $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
+ $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
+ $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
 }
-function renderTabs(){$('tabs').innerHTML=TYPES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
+function renderTabs(){$('tabs').innerHTML=MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
 function fields(k,r={}){
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Éléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
  if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
@@ -216,15 +241,18 @@ function item(r,i,extra=''){
  else if(r.type==='frontiere')main=`<div class="t">${esc(r.title)}</div>`;
  else{main=`<div class="t">${esc(r.from)} → ${esc(r.to||'?')}</div>`;side=`<span class="dur">${r.min?fmt(r.min):'?'}</span>`}
  return `<li data-id="${esc(r.id)}" tabindex="0"><span class="num">${i+1}</span><div>${main}</div>${side}</li>`}
+function addForm(k){return `<form class="add" data-k="${k}">${fields(k)}<button class="pri" type="submit">Ajouter</button></form>`}
 function renderPanel(){
- const L=of(tab);let body;
- if(tab==='livre'){
-  const key=r=>(r.title||'').trim().toLowerCase(),set=w=>new Set(L.filter(r=>r.reader===w).map(key));
-  const col=(who,name,other)=>{const X=L.filter(r=>r.reader===who);return `<div><h3>${name} · ${X.length}</h3>${X.length?`<ol class="list">${X.map((r,i)=>item(r,i,other.has(key(r))?'<span class="tag">les deux</span>':'')).join('')}</ol>`:'<div class="empty">Aucun livre</div>'}</div>`};
-  body=`<div class="cols">${col('robin','Robin',set('eleonore'))}${col('eleonore','Éléonore',set('robin'))}</div>`;
- }else body=L.length?`<ol class="list">${L.map((r,i)=>item(r,i)).join('')}</ol>`:'<div class="empty">Rien pour l\'instant</div>';
- $('panel').innerHTML=`<form class="add" id="add">${fields(tab)}<button class="pri" type="submit">Ajouter</button></form>`+body}
-function render(){renderTop();renderTabs();renderPanel()}
+ const L=of(tab);
+ $('panel').innerHTML=addForm(tab)+(L.length?`<ol class="list">${L.map((r,i)=>item(r,i)).join('')}</ol>`:'<div class="empty">Rien pour l\'instant</div>')}
+function renderBooks(){
+ const L=of('livre'),key=r=>(r.title||'').trim().toLowerCase(),set=w=>new Set(L.filter(r=>r.reader===w).map(key));
+ const col=(who,name,other)=>{const X=L.filter(r=>r.reader===who);return `<div><h3>${name} · ${X.length}</h3>${X.length?`<ol class="list">${X.map((r,i)=>item(r,i,other.has(key(r))?'<span class="tag">les deux</span>':'')).join('')}</ol>`:'<div class="empty">Aucun livre</div>'}</div>`};
+ $('books').innerHTML=addForm('livre')+`<div class="cols">${col('robin','Robin',set('eleonore'))}${col('eleonore','Éléonore',set('robin'))}</div>`}
+function showView(){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
+ document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view))}
+function render(){renderTop();renderTabs();renderPanel();renderBooks();showView()}
 function read(form,k){
  const f=new FormData(form),o={};
  if(k==='livre'){o.title=(f.get('title')||'').trim();o.author=(f.get('author')||'').trim();o.reader=f.get('reader')}
@@ -234,17 +262,21 @@ function read(form,k){
 const nextN=k=>Math.max(0,...of(k).map(r=>+r.n||0))+1;
 
 /* ---------- événements ---------- */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;history.replaceState(null,'','#'+tab);renderTabs();renderPanel()});
-$('panel').addEventListener('submit',e=>{
- e.preventDefault();const o=read(e.target,tab);if(!o)return;
- if(tab==='livre'&&o.reader==='both'){const n=nextN('livre'),t=Date.now();
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;ls.set('carnet-tab',tab);renderTabs();renderPanel()});
+$('bnav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;history.replaceState(null,'','#'+view);msg('');showView();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){view=h;showView()}});
+document.querySelector('main').addEventListener('submit',e=>{
+ const f=e.target.closest('form.add');if(!f)return;e.preventDefault();const k=f.dataset.k,o=read(f,k);if(!o)return;
+ if(k==='livre'&&o.reader==='both'){const n=nextN('livre'),t=Date.now();
   state.entries[uid()]={...o,reader:'robin',type:'livre',n,u:t};state.entries[uid()]={...o,reader:'eleonore',type:'livre',n:n+.5,u:t};commit();return}
- put(uid(),{...o,type:tab,n:nextN(tab)})});
+ put(uid(),{...o,type:k,n:nextN(k)})});
 const close=()=>{$('over').classList.remove('show');edit=null};
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
  $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
  $('dlg').dataset.mode='edit';$('over').classList.add('show')}
-$('panel').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li)openEdit(li.dataset.id)});
+const main=document.querySelector('main');
+main.addEventListener('click',e=>{const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)});
+main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)}});
 $('over').addEventListener('click',e=>{if(e.target.id==='over'||e.target.classList.contains('cancel'))close()});
 $('dlg').addEventListener('click',async e=>{
  if(e.target.id==='del'&&edit){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Confirmer la suppression';return}const id=edit.id;close();del(id)}
