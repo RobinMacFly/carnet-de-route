@@ -77,6 +77,19 @@ h2.sec{margin:26px 0 12px}h2.vt{font-size:26px;margin:4px 0 14px}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:11.5px}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bhero{background:var(--blue);color:#fff;border-radius:18px;padding:20px;display:grid;gap:4px}
+.bhero .n{font-size:clamp(44px,12vw,72px);font-weight:800;line-height:1;white-space:nowrap}
+.bhero .l{opacity:.85}
+.bkpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.bars{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.brow{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:15px}
+.brow .bar{background:var(--line)}.brow .bar i{background:var(--blue)}
+.brow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.part{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);grid-column:1/-1}
+.part input[type=checkbox]{width:22px;min-height:22px;height:22px}
+form:not(:has([name=partial]:checked)) label:has([name=days]){display:none}
+.mrow{grid-template-columns:minmax(0,1fr) auto!important}
+.mrow .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bnav button.on{color:var(--blue);font-weight:700}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -119,7 +132,10 @@ h2.sec{margin:26px 0 12px}h2.vt{font-size:26px;margin:4px 0 14px}
     <nav class="tabs" id="tabs"></nav>
     <div id="panel"></div>
   </section>
-  <section class="view" data-view="budget"><div class="soon"><h2>Budget</h2><p class="sub">Le suivi des dépenses arrive bientôt.</p><span class="tag">Bientôt</span></div></section>
+  <section class="view" data-view="budget">
+    <h2 class="vt">Budget</h2>
+    <div id="budget"></div>
+  </section>
   <section class="view" data-view="livres">
     <h2 class="vt">Livres</h2>
     <div id="books"></div>
@@ -148,7 +164,7 @@ let tab=ls.get('carnet-tab','train'),view='stats',edit=null,syncing=false,again=
 if(!MODES.some(m=>m.k===tab))tab='train';
 const h0=location.hash.slice(1);if(VIEWS.includes(h0))view=h0;
 
-const rows=()=>Object.entries(state.entries).map(([id,v])=>({id,...v}));
+const rows=()=>Object.entries(state.entries).map(([id,v])=>({...v,id}));
 const of=k=>rows().filter(r=>r.type===k).sort((a,b)=>(a.n||0)-(b.n||0));
 const parseDur=s=>{s=String(s||'').toLowerCase().replace(/\s|\./g,'');if(!s)return 0;let m;
  if(m=s.match(/^(\d+)h(\d+)?(min|mins|mn)?$/))return +m[1]*60+(+m[2]||0);
@@ -231,7 +247,18 @@ function renderTop(){
  $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
 }
 function renderTabs(){$('tabs').innerHTML=MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const eur=(v,d=0)=>(Math.round(v*10**d)/10**d).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
+const mLabel=m=>{const[y,mm]=String(m||'').split('-');return mm?MOIS[+mm-1]+' '+y:'?'};
+const dim=m=>{const[y,mm]=String(m).split('-').map(Number);return new Date(y,mm,0).getDate()};
+const num=v=>{const x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null};
+function calc(r){const tot=(+r.commun||0)+(+r.perso||0),d=r.days||dim(r.month),pj=tot/2/d;return{tot,days:d,pj,pm:pj*dim(r.month),partial:!!r.days}}
 function fields(k,r={}){
+ if(k==='budget'){const pr=!!r.days;return `<label>Mois<input name="month" type="month" required value="${esc(r.month||new Date().toISOString().slice(0,7))}"></label>
+ <label>Dépenses compte commun (€)<input name="commun" inputmode="decimal" required placeholder="ex. 2350" value="${r.commun!=null?esc(String(r.commun).replace('.',',')):''}"></label>
+ <label>Dépenses comptes perso (€)<input name="perso" inputmode="decimal" placeholder="Robin + Éléonore" value="${r.perso!=null?esc(String(r.perso).replace('.',',')):''}"></label>
+ <label class="part"><input type="checkbox" name="partial"${pr?' checked':''}> Mois partiel (départ ou retour en cours de mois)</label>
+ <label>Nombre de jours de voyage ce mois-ci<input name="days" type="number" inputmode="numeric" min="1" max="31" placeholder="ex. 15" value="${pr?esc(r.days):''}"></label>`}
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Éléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
  if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
  return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`}
@@ -249,12 +276,28 @@ function renderBooks(){
  const L=of('livre'),key=r=>(r.title||'').trim().toLowerCase(),set=w=>new Set(L.filter(r=>r.reader===w).map(key));
  const col=(who,name,other)=>{const X=L.filter(r=>r.reader===who);return `<div><h3>${name} · ${X.length}</h3>${X.length?`<ol class="list">${X.map((r,i)=>item(r,i,other.has(key(r))?'<span class="tag">les deux</span>':'')).join('')}</ol>`:'<div class="empty">Aucun livre</div>'}</div>`};
  $('books').innerHTML=addForm('livre')+`<div class="cols">${col('robin','Robin',set('eleonore'))}${col('eleonore','Éléonore',set('robin'))}</div>`}
+function renderBudget(){
+ const L=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
+ let head='';
+ if(L.length){const C=L.map(calc),tot=C.reduce((s,c)=>s+c.tot,0),days=C.reduce((s,c)=>s+c.days,0),pj=tot/2/days,mx=Math.max(...C.map(c=>c.pj));
+  head=`<div class="bhero"><div class="l">Coût moyen par personne et par jour</div><div class="n">${eur(pj,1)}</div><div class="l">sur ${days} jours de voyage</div></div>
+  <div class="bkpis"><div class="kpi"><b>${eur(tot)}</b><span>dépensés à deux</span></div><div class="kpi"><b>${eur(pj*30.44)}</b><span>par personne et par mois en moyenne</span></div></div>
+  <h2 class="sec">€ par personne et par jour</h2>
+  <div class="bars">${L.map((r,i)=>`<div class="brow"><span>${esc(mLabel(r.month).replace(/ \d+$/,''))}</span><div class="bar"><i style="width:${C[i].pj/mx*100}%"></i></div><span class="v">${eur(C[i].pj,1)}</span></div>`).join('')}</div>
+  <h2 class="sec">Détail par mois</h2>
+  <ol class="list">${L.slice().reverse().map(r=>{const c=calc(r);return `<li data-id="${esc(r.id)}" tabindex="0" class="mrow"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}</div><div class="a">${eur(c.tot)} à deux · commun ${eur(+r.commun||0)} · perso ${eur(+r.perso||0)}</div></div><div class="r"><div class="t">${eur(c.pj,1)}/j</div><div class="a">${eur(c.pm)}/mois</div></div></li>`}).join('')}</ol>`}
+ else head='<div class="empty">Aucun mois saisi pour l\'instant.</div>';
+ $('budget').innerHTML=head+`<h2 class="sec">Ajouter ou corriger un mois</h2><form class="add" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 function showView(){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view))}
-function render(){renderTop();renderTabs();renderPanel();renderBooks();showView()}
+function render(){renderTop();renderTabs();renderPanel();renderBooks();renderBudget();showView()}
 function read(form,k){
  const f=new FormData(form),o={};
+ if(k==='budget'){o.month=f.get('month');o.commun=num(f.get('commun'));o.perso=num(f.get('perso'))||0;
+  if(!/^\d{4}-\d{2}$/.test(o.month||'')||o.commun===null){msg('Indique le mois et les dépenses du compte commun.');return null}
+  if(f.get('partial')){const d=parseInt(f.get('days'),10);if(!(d>=1&&d<=dim(o.month))){msg('Indique le nombre de jours de voyage pour ce mois partiel.');return null}o.days=d}else o.days=null;
+  msg('');return o}
  if(k==='livre'){o.title=(f.get('title')||'').trim();o.author=(f.get('author')||'').trim();o.reader=f.get('reader')}
  else if(k==='frontiere')o.title=(f.get('title')||'').trim();
  else{o.from=(f.get('from')||'').trim();o.to=(f.get('to')||'').trim();const m=parseDur(f.get('dur'));if(m===null){msg('Durée non comprise : écris par ex. 4h30, 45min ou 2');return null}o.min=m}
@@ -269,6 +312,7 @@ document.querySelector('main').addEventListener('submit',e=>{
  const f=e.target.closest('form.add');if(!f)return;e.preventDefault();const k=f.dataset.k,o=read(f,k);if(!o)return;
  if(k==='livre'&&o.reader==='both'){const n=nextN('livre'),t=Date.now();
   state.entries[uid()]={...o,reader:'robin',type:'livre',n,u:t};state.entries[uid()]={...o,reader:'eleonore',type:'livre',n:n+.5,u:t};commit();return}
+ if(k==='budget'){const ex=of('budget').find(r=>r.month===o.month);const{id,u,...prev}=ex||{};put(ex?ex.id:'b-'+o.month,{...prev,...o,type:'budget'});return}
  put(uid(),{...o,type:k,n:nextN(k)})});
 const close=()=>{$('over').classList.remove('show');edit=null};
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
@@ -298,6 +342,8 @@ function exportText(){
  const sec=(t,L,f)=>{out.push(t+' :');L.forEach((r,i)=>out.push((i+1)+'. '+f(r)));out.push('')};
  sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Éléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
  MODES.forEach(m=>{const L=of(m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
+ const B=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
+ if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' pour 2 (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
  const legs=rows().filter(r=>MODES.some(m=>m.k===r.type));out.push('Total trajets : '+legs.length+' · '+fmt(legs.reduce((s,r)=>s+(+r.min||0),0)));return out.join('\n')}
 $('expBtn').addEventListener('click',async()=>{const txt=exportText(),ta=$('expTxt'),b=$('expBtn');ta.value=txt;
  try{await navigator.clipboard.writeText(txt);ta.style.display='none';b.textContent='Copié ! Colle-le dans ta note';setTimeout(()=>b.textContent='Copier en texte',2500)}
