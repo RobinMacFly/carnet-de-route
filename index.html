@@ -13,8 +13,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#161a24;--mut:#5d6372;--line:#e3e1dc;--card:#fff;--blue:#1f4fd1;--red:#c9302c;--yel:#f4c430}
-@media(prefers-color-scheme:dark){:root{--bg:#12161f;--ink:#eef0f5;--mut:#9aa2b4;--line:#283042;--card:#1a2030;--blue:#3a63e0;--red:#e0483f}}
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#161a24;--mut:#5d6372;--line:#e3e1dc;--card:#fff;--blue:#264653;--red:#e76f51;--yel:#e9c46a}
+@media(prefers-color-scheme:dark){:root{--bg:#12161f;--ink:#eef0f5;--mut:#9aa2b4;--line:#283042;--card:#1a2030;--blue:#2f5a6b;--red:#e97c61}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Helvetica Neue",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .band{padding:clamp(18px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
@@ -26,7 +26,7 @@ h2{font-size:21px;margin:0 0 12px}
 .sync{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin-top:4px}
 header.band{padding-bottom:6px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
-.dot.ok{background:#1d8a5b}.dot.wait{background:var(--yel)}.dot.err{background:var(--red)}
+.dot.ok{background:#2a9d8f}.dot.wait{background:var(--yel)}.dot.err{background:var(--red)}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 .big{background:var(--blue);color:#fff;border-radius:18px;padding:20px;position:relative;overflow:hidden}
 .big .n{font-size:clamp(48px,12vw,80px);font-weight:800;line-height:1;white-space:nowrap}
@@ -43,8 +43,8 @@ header.band{padding-bottom:6px}
 .sb .viz{margin-top:auto}
 .stk{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:#fff;padding:2px}.stk div{border-radius:5px}
 .lg{display:flex;gap:10px;font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
-.dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#f4c430}.dts svg.last .f{fill:#f4c430}
-.spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#1f4fd1}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
+.dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#e9c46a}.dts svg.last .f{fill:#e9c46a}
+.spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#264653}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .w{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;height:108px;overflow:hidden}
 .w b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap}.w b.t2{white-space:normal;overflow-wrap:normal}
@@ -167,7 +167,7 @@ form:not(:has([name=solo]:checked)) label.solo{display:none}
 {
 const TYPES=[{k:'train',l:'Trains'},{k:'bus',l:'Bus'},{k:'stop',l:'Auto-stop'},{k:'bateau',l:'Bateau'},{k:'avion',l:'Avion'},{k:'van',l:'Van'},{k:'frontiere',l:'Frontières'},{k:'livre',l:'Livres'}];
 const MODES=TYPES.slice(0,6);
-const STC=['#264653','#e76f51','#2a9d8f','#e9c46a','#8ab17d','#f4a261'],STT=['#fff','#fff','#fff','#264653','#264653','#264653'];
+const STC=['#264653','#e76f51','#2a9d8f','#e9c46a','#e97c61','#f4a261'],STT=['#fff','#fff','#fff','#264653','#fff','#264653'];
 const FILE='carnet-data.json',BR='donnees',API='https://api.github.com';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -176,7 +176,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='19 (3 déc.)';
+const APPV='20 (3 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -189,7 +189,7 @@ const MI={train:'<path d="M7 2.5h10a3.5 3.5 0 0 1 3.5 3.5v8.5a2.5 2.5 0 0 1-2.5 
  bateau:'<path d="M2.5 14h19l-3 5.2h-13z"/><path d="M6.5 14v-3.8h11V14zM9.5 10.2V6.6h5v3.6zM11.2 6.6V3h1.6v3.6z"/><path d="M2 22.2c1.7 0 1.7-1 3.3-1s1.7 1 3.4 1 1.6-1 3.3-1 1.7 1 3.3 1 1.7-1 3.4-1 1.6 1 3.3 1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
  avion:'<path d="M10 3.5a2 2 0 0 1 4 0V9l7 4v2l-7-2v5l2 1.5V21l-4-1-4 1v-1.5L10 18v-5l-7 2v-2l7-4z"/>',
  van:'<rect x="5" y="2.6" width="11" height="2.2" rx="1.1"/><path d="M2 8.5A2.5 2.5 0 0 1 4.5 6h10.8c.8 0 1.5.4 2 1l2.4 3.3 1.6.6c.4.2.7.6.7 1V16a1 1 0 0 1-1 1H2z"/><path d="M4 8h4v3H4zM9.5 8h4v3h-4zM15 8h1.1l2 3H15z" fill="#fff"/><path d="M14.3 12v4" stroke="#fff" stroke-width="1"/><circle cx="6.5" cy="17" r="2.6"/><circle cx="17" cy="17" r="2.6"/><circle cx="6.5" cy="17" r="1" fill="#fff"/><circle cx="17" cy="17" r="1" fill="#fff"/>'};
-const MCOL={train:'#264653',bus:'#e76f51',stop:'#8ab17d',bateau:'#2a9d8f',avion:'#f4a261',van:'#e9c46a'};
+const MCOL={train:'#264653',bus:'#2a9d8f',stop:'#e9c46a',bateau:'#f4a261',avion:'#e76f51',van:'#e97c61'};
 const micon=k=>`<span class="mi" style="color:${MCOL[k]}" title="${ML[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${MI[k]}</svg></span>`;
 /* ordre logique des trajets enregistrés au départ (identifiants seulement) */
 const SEED_ORDER='tr01 tr02 tr03 bu01 st01 tr04 bu02 bu03 bu04 bu05 bu06 bu07 bu08 bu09 tr05 st02 av01 tr06 tr07 tr08 st03 tr09 st04 tr10 bu10 bu11 tr11 tr12 tr13 tr14 tr15 tr16 tr17 tr18 tr19 tr20 tr21 tr22 tr23 tr24 tr25 tr26 tr27 tr28 tr29 tr30 tr31 tr32 tr33 bu12 bu13 bu14 tr34 bu15 bu16 ba01'.split(' ');
@@ -291,7 +291,7 @@ function renderTop(){
  const lastB=lv.slice().sort((a,b)=>(a.u||0)-(b.u||0)||((a.reader==='eleonore')-(b.reader==='eleonore'))||(a.n||0)-(b.n||0)).pop();
  const lastBy=lastB?(lv.some(x=>x!==lastB&&x.u===lastB.u&&x.u>1&&key(x)===key(lastB)&&x.reader!==lastB.reader)?'vous deux':lastB.reader==='eleonore'?'Eléonore':'Robin'):'';
  SUM('sumBk','Livres lus pendant le voyage',lv.length,'dont '+new Set(lv.map(key)).size+' titres différents',
-  `<div class="stk" style="background:rgba(255,255,255,.25)"><div style="flex:${lr.length||0.001};background:#f4c430"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#f4c430"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
+  `<div class="stk" style="background:rgba(255,255,255,.25)"><div style="flex:${lr.length||0.001};background:#e9c46a"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#e9c46a"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
   [[both,'lus tous les deux'],[ta?ta[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier ajout · '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
  $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};color:${STT[i%STT.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
