@@ -43,8 +43,8 @@ header.band{padding-bottom:6px}
 .sb .viz{margin-top:auto}
 .stk{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;background:rgba(255,255,255,.2)}
 .lg{display:flex;gap:10px;font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
-.dts{display:flex;gap:4px;flex-wrap:wrap;max-height:30px;overflow:hidden}.dts span{width:10px;height:10px;border-radius:3px;background:#fff}.dts span.last{background:#f4c430}
-.spk{display:flex;align-items:flex-end;gap:6px;height:44px;margin-bottom:15px}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
+.dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#f4c430}.dts svg.last .f{fill:#f4c430}
+.spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#1f4fd1}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .w{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;height:96px;overflow:hidden}
 .w b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap}.w b.t2{font-size:15px;white-space:normal;line-height:1.15}
@@ -96,6 +96,7 @@ form.one button.pri{width:100%;margin-top:2px}
 .soon{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 20px;display:grid;gap:10px;justify-items:start}
 .soon h2{margin:0;font-size:26px}
 .stamp{cursor:pointer}
+.pos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--mut)}.pos input{width:72px;text-align:center}.pos button{min-width:48px;padding:0;font-size:20px}.pos button:disabled{opacity:.35}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:10.5px;letter-spacing:-.01em}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -166,7 +167,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='12 (3 déc.)';
+const APPV='13 (3 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','train'),view='transport',edit=null,syncing=false,again=false;
 if(!MODES.some(m=>m.k===tab))tab='train';
@@ -251,15 +252,16 @@ function renderTop(){
   [[longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to||'?'):'plus long trajet'],[legs.length?fmt(Math.round(tot/legs.length)):'–','en moyenne par trajet'],[tot&&trm?Math.round(trm.t/tot*100)+' %':'–','du temps en train']]);
  const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n)cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
- SUM('sumFr','Frontières passées',fr.length,'depuis le départ de Paris',`<div class="dts">${fr.map((r,i)=>`<span${i===fr.length-1?' class="last"':''}></span>`).join('')}</div><div class="lg"><span>Un carré par frontière · en jaune : la dernière</span></div>`,
+ SUM('sumFr','Frontières passées',fr.length,'depuis le départ de Paris',`<div class="dts">${fr.slice(-34).map((r,i,a)=>`<svg viewBox="0 0 24 24" class="${i===a.length-1?'last':''}" aria-hidden="true"><path d="M6 22V3"/><path d="M6 4h12l-3 4.5L18 13H6z" class="f"/></svg>`).join('')}</div>`,
   [[Object.keys(cnt).length,'pays différents'],[top?top[1]+'×':'–',top?esc(top[0])+', le plus traversé':'pays le plus traversé'],[last?last.title:'–','dernier pays']]);
  const key=r=>(r.title||'').trim().toLowerCase(),lv=of('livre'),lr=lv.filter(r=>r.reader==='robin'),le=lv.filter(r=>r.reader==='eleonore');
  const er=new Set(le.map(key)),both=lr.filter(r=>er.has(key(r))).length,au={};
  lv.forEach(r=>{const a=(r.author||'').trim();if(a)au[a]=(au[a]||0)+1});const ta=Object.entries(au).sort((a,b)=>b[1]-a[1])[0];
- const lastB=lv.slice().sort((a,b)=>(a.u||0)-(b.u||0)||(a.n||0)-(b.n||0)).pop();
+ const lastB=lv.slice().sort((a,b)=>(a.u||0)-(b.u||0)||((a.reader==='eleonore')-(b.reader==='eleonore'))||(a.n||0)-(b.n||0)).pop();
+ const lastBy=lastB?(lv.some(x=>x!==lastB&&x.u===lastB.u&&x.u>1&&key(x)===key(lastB)&&x.reader!==lastB.reader)?'vous deux':lastB.reader==='eleonore'?'Eléonore':'Robin'):'';
  SUM('sumBk','Livres lus pendant le voyage',lv.length,'dont '+new Set(lv.map(key)).size+' titres différents',
   `<div class="stk"><div style="flex:${lr.length||0.001};background:#f4c430"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#f4c430"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
-  [[both,'lus tous les deux'],[ta?ta[0].split(' ').slice(-1)[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–','dernier livre ajouté']]);
+  [[both,'lus tous les deux'],[ta?ta[0].split(' ').slice(-1)[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier livre ajouté, par '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
  $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
 }
@@ -305,7 +307,7 @@ function renderBudget(){
  let head='';
  if(L.length){const C=L.map(calc),tot=C.reduce((s,c)=>s+c.tot,0),days=C.reduce((s,c)=>s+c.days,0),pds=C.reduce((s,c)=>s+c.pd,0),pj=tot/pds,mx=Math.max(...C.map(c=>c.pj));
   const mxm=L[C.indexOf(C.reduce((a,b)=>b.pj>a.pj?b:a))];
-  $('sumBu').innerHTML='';SUMB(eur(pj,1),'sur '+days+' jours de voyage',`<div class="spk">${L.slice(-12).map((r,i,arr)=>{const c=C[L.length-arr.length+i];return `<div style="height:${Math.max(6,c.pj/mx*100)}%"><span>${esc(MOIS[+String(r.month).slice(5)-1].slice(0,4).replace(/\.$/,''))}</span></div>`}).join('')}</div>`,
+  $('sumBu').innerHTML='';SUMB(eur(pj,1),'sur '+days+' jours de voyage',`<div class="spk">${L.slice(-12).map((r,i,arr)=>{const c=C[L.length-arr.length+i];return `<div style="height:${38+62*c.pj/mx}%"><em>${Math.round(c.pj)}</em><span>${esc(MOIS[+String(r.month).slice(5)-1].slice(0,4).replace(/\.$/,''))}</span></div>`}).join('')}</div>`,
    [[eur(tot),'dépensés au total'],[eur(pj*30.44),'par pers. et par mois'],[eur(C[L.indexOf(mxm)].pj,1),'mois le plus cher : '+esc(MOIS[+String(mxm.month).slice(5)-1])]]);
   head=`  <h2 class="sec">Mois par mois</h2>
   <ol class="list">${L.map((r,i)=>{const c=C[i];return `<li data-id="${esc(r.id)}" tabindex="0" class="mcard"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}${c.sd?` <span class="tag">${c.sd} j solo</span>`:''}</div><div class="a">${eur(c.tot)} au total<br>${eur(c.pm)} par pers./mois</div></div><div class="r"><div class="big2">${eur(c.pj,1)}</div><div class="a">par pers./jour</div></div><div class="bar"><i style="width:${c.pj/mx*100}%"></i></div></li>`}).join('')}</ol>`}
@@ -347,17 +349,23 @@ document.querySelector('main').addEventListener('submit',e=>{
  if(k==='budget'){const ex=of('budget').find(r=>r.month===o.month);const{id,u,...prev}=ex||{};put(ex?ex.id:'b-'+o.month,{...prev,...o,type:'budget'});return}
  put(uid(),{...o,type:k,n:nextN(k)})});
 const close=()=>{$('over').classList.remove('show');edit=null};
+function moveTo(id,pos){const r=rows().find(x=>x.id===id);if(!r)return;const L=of(r.type),i=L.findIndex(x=>x.id===id),j=Math.max(0,Math.min(L.length-1,pos));if(i===j)return;
+ const[x]=L.splice(i,1);L.splice(j,0,x);const t=Date.now();L.forEach((e,k)=>{if(e.n!==k+1){const{id:eid,...rest}=e;state.entries[eid]={...rest,n:k+1,u:t}}});commit();edit=rows().find(z=>z.id===id)||edit;posUI()}
+function posUI(){const b=$('posBox');if(!b||!edit)return;const L=of(edit.type),i=L.findIndex(x=>x.id===edit.id);$('posIn').value=i+1;$('posTot').textContent=L.length;$('up').disabled=i<=0;$('down').disabled=i>=L.length-1}
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
- $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
- $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget'||r.type==='bnote');$('over').classList.add('show')}
+ const mv=MODES.some(m=>m.k===r.type)?`<div class="pos" id="posBox"><span>Position</span><input id="posIn" type="number" inputmode="numeric" min="1" aria-label="Position dans la liste"><span>/ <b id="posTot"></b></span><button type="button" id="up" aria-label="Monter">↑</button><button type="button" id="down" aria-label="Descendre">↓</button></div>`:'';
+ $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}${mv}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+ $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget'||r.type==='bnote');$('over').classList.add('show');posUI()}
 const main=document.querySelector('main');
 main.addEventListener('click',e=>{const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)}});
 $('over').addEventListener('click',e=>{if(e.target.id==='over'||e.target.classList.contains('cancel'))close()});
 $('dlg').addEventListener('click',async e=>{
  if(e.target.id==='del'&&edit){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Confirmer la suppression';return}const id=edit.id;close();del(id)}
+ const mb=e.target.closest('#up,#down');if(mb&&edit){const i=of(edit.type).findIndex(x=>x.id===edit.id);moveTo(edit.id,i+(mb.id==='up'?-1:1));return}
  if(e.target.id==='syncNow'){close();sync()}
  if(e.target.id==='expBtn')doExport()});
+$('dlg').addEventListener('change',e=>{if(e.target.id==='posIn'&&edit){const v=parseInt(e.target.value,10);if(v>=1)moveTo(edit.id,v-1);else posUI()}});
 $('dlg').addEventListener('submit',e=>{e.preventDefault();
  if($('dlg').dataset.mode==='cfg'){const f=new FormData(e.target);cfg={repo:(f.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),token:(f.get('token')||'').trim()};ls.set('carnet-cfg',cfg);close();sync();return}
  if(!edit)return;const o=read(e.target,edit.type);if(!o)return;const{id,u,...rest}=edit;close();put(id,{...rest,...o})});
