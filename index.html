@@ -155,6 +155,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
+const APPV='8 (3 déc.)';
 const VIEWS=['stats','transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','train'),view='stats',edit=null,syncing=false,again=false;
 if(!MODES.some(m=>m.k===tab))tab='train';
@@ -331,6 +332,7 @@ $('setBtn').addEventListener('click',()=>{
  <label>Clé d'accès GitHub<input name="token" type="password" value="${esc(cfg.token)}" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
  <p class="small">La clé reste sur ce téléphone. Les stats sont enregistrées dans le fichier ${FILE} de la branche « ${BR} » du dépôt.</p>
  <p class="small">Dernière synchro : ${esc(ago(lastSync))}${pending?' · '+pending+' modif. en attente':''}</p>
+ <p class="small">Version de l'appli : ${APPV}</p>
  <div class="row"><button type="button" id="syncNow">Synchroniser maintenant</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
  <h2 class="sec" style="margin-top:14px">Exporter</h2>
  <p class="small">Copie tout le carnet (tous les onglets) en texte, prêt à coller dans une note.</p>
@@ -360,7 +362,8 @@ window.addEventListener('online',sync);
 window.addEventListener('offline',()=>{syncState='offline';showSync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 setInterval(()=>{if(document.visibilityState==='visible')sync();else showSync()},30000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&navigator.serviceWorker.controller){reloaded=true;location.reload()}})}
 render();showSync();sync();
 }
 </script>
