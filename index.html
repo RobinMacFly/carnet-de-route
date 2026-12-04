@@ -41,7 +41,7 @@ header.band{padding-bottom:6px}
 .sb{height:184px;background:var(--blue);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;overflow:hidden}
 .sb .l{font-size:15px;opacity:.85}.sb .n{font-size:52px;font-weight:800;line-height:1.05;white-space:nowrap}.sb .s{font-size:15px;opacity:.9}
 .sb .viz{margin-top:auto}
-.stk{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:3px;background:#fff;padding:3px;box-sizing:border-box}.stk div{border-radius:5px;min-width:6px}
+.stk{display:grid;height:16px;border-radius:8px;overflow:hidden;column-gap:3px;background:#fff;padding:3px;width:100%;box-sizing:border-box}.stk i{display:block;border-radius:5px;min-width:0}
 .lg{display:flex;gap:8px;font-size:11.5px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
 .dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#e9c46a}.dts svg.last .f{fill:#e9c46a}
 .spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#264653}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
@@ -178,7 +178,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='22 (4 déc.)';
+const APPV='23 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -282,7 +282,7 @@ function renderTop(){
  const longest=legs.slice().sort((a,b)=>(b.min||0)-(a.min||0))[0],trm=ms.find(m=>m.k==='train');
  SUM('sumTr','Heures passées à bouger',Math.round(tot/60)+' h',legs.length+' trajets · '+(Math.round(tot/60/24*10)/10).toLocaleString('fr-FR')+' jours non-stop',
   (()=>{const big=ms.filter((m,i)=>i<3&&m.t/tot>=.04),small=ms.filter(m=>!big.includes(m)),st=small.reduce((a,m)=>a+m.t,0);
-  return `<div class="stk">${big.map(m=>`<div style="flex:${m.t};background:${MC[m.k]}"></div>`).join('')}${st?`<div style="flex:${st};background:#9aa5ad"></div>`:''}</div><div class="lg">${big.map(m=>`<span><b style="background:${MC[m.k]}"></b>${ML[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}${st?`<span><b style="background:#9aa5ad"></b>Autres ${Math.round(st/60)} h</span>`:''}</div>`})(),
+  return BAR(big.map(m=>[m.t,MC[m.k]]).concat(st?[[st,'#9aa5ad']]:[]))+`<div class="lg">${big.map(m=>`<span><b style="background:${MC[m.k]}"></b>${ML[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}${st?`<span><b style="background:#9aa5ad"></b>Autres ${Math.round(st/60)} h</span>`:''}</div>`})(),
   [[longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to||'?'):'plus long trajet'],[legs.length?fmt(Math.round(tot/legs.length)):'–','en moyenne par trajet'],[tot&&trm?Math.round(trm.t/tot*100)+' %':'–','du temps en train']]);
  const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n)cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
@@ -294,7 +294,7 @@ function renderTop(){
  const lastB=lv.slice().sort((a,b)=>(a.u||0)-(b.u||0)||((a.reader==='eleonore')-(b.reader==='eleonore'))||(a.n||0)-(b.n||0)).pop();
  const lastBy=lastB?(lv.some(x=>x!==lastB&&x.u===lastB.u&&x.u>1&&key(x)===key(lastB)&&x.reader!==lastB.reader)?'vous deux':lastB.reader==='eleonore'?'Eléonore':'Robin'):'';
  SUM('sumBk','Livres lus pendant le voyage',lv.length,'dont '+new Set(lv.map(key)).size+' titres différents',
-  `<div class="stk" style="background:rgba(255,255,255,.25)"><div style="flex:${lr.length||0.001};background:#e9c46a"></div><div style="flex:${le.length||0.001};background:#fff"></div></div><div class="lg"><span><b style="background:#e9c46a"></b>Robin ${lr.length}</span><span><b style="background:#fff"></b>Eléonore ${le.length}</span></div>`,
+  BAR([[lr.length||0.001,'#e9c46a'],[le.length||0.001,'#f4a261']])+`<div class="lg"><span><b style="background:#e9c46a"></b>Robin ${lr.length}</span><span><b style="background:#f4a261"></b>Eléonore ${le.length}</span></div>`,
   [[both,'lus tous les deux'],[ta?ta[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier ajout · '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
  $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};color:${STT[i%STT.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
@@ -323,6 +323,7 @@ function fields(k,r={}){
  const sel=(k==='leg'||(r.id&&isLeg(r)))?`<select name="mode" aria-label="Moyen de transport">${MODES.map(m=>`<option value="${m.k}"${(r.type||'train')===m.k?' selected':''}>${ML[m.k]}</option>`).join('')}</select>`:'';
  return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`+sel}
 let reorder=false;
+const BAR=segs=>{const t=segs.reduce((a,x)=>a+x[0],0)||1;return `<div class="stk" style="grid-template-columns:${segs.map(x=>(Math.max(x[0]/t,.015)).toFixed(4)+'fr').join(' ')}">${segs.map(x=>`<i style="background:${x[1]}"></i>`).join('')}</div>`};
 const GRIP='<span class="grip" aria-label="Déplacer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>';
 function item(r,i,extra=''){
  let main,side=extra;
@@ -359,7 +360,7 @@ function renderBudget(){
   `<form class="add one" data-k="bnote" style="margin-top:10px">${fields('bnote')}<button class="pri" type="submit">Ajouter le rappel</button></form>`;
  $('budget').innerHTML=head+notes+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 const TITLES={transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
-function fitW(){document.querySelectorAll('.view.on .lg').forEach(l=>{let f=12;l.style.fontSize=f+'px';while(f>9.5&&l.scrollWidth>l.clientWidth+1){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
+function fitW(){document.querySelectorAll('.view.on .lg').forEach(l=>{let f=12;l.style.fontSize=f+'px';while(f>9.5&&l.scrollWidth>l.clientWidth-4){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
  while(f>11&&(w.scrollHeight>w.clientHeight+1||b.scrollWidth>b.clientWidth+1)){f--;b.style.fontSize=f+'px'}})}
 function showView(){requestAnimationFrame(fitW);$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
