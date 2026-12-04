@@ -199,7 +199,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='27 (4 déc.)';
+const APPV='28 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -305,7 +305,7 @@ function renderTop(){
   (()=>{const big=ms.filter((m,i)=>i<3&&m.t/tot>=.04),small=ms.filter(m=>!big.includes(m)),st=small.reduce((a,m)=>a+m.t,0);
   return BAR(big.map(m=>[m.t,MC[m.k]]).concat(st?[[st,'#9aa5ad']]:[]))+`<div class="lg">${big.map(m=>`<span><b style="background:${MC[m.k]}"></b>${ML[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}${st?`<span><b style="background:#9aa5ad"></b>Autres ${Math.round(st/60)} h</span>`:''}</div>`})(),
   [[longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to||'?'):'plus long trajet'],[legs.length?fmt(Math.round(tot/legs.length)):'–','en moyenne par trajet'],[tot&&trm?Math.round(trm.t/tot*100)+' %':'–','du temps en train']]);
- const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n)cnt[n]=(cnt[n]||0)+1});
+ const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n&&!TERR.includes(nk(n)))cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
  SUM('sumFr','Frontières passées',fr.length,fr.filter(r=>(r.via||'terre')==='terre').length+' par la terre · depuis Paris',`<div class="dts">${fr.slice(-34).map((r,i,a)=>`<svg viewBox="0 0 24 24" class="${i===a.length-1?'last':''}" aria-hidden="true"><path d="M6 22V3"/><path d="M6 4h12l-3 4.5L18 13H6z" class="f"/></svg>`).join('')}</div>`,
   [[Object.keys(cnt).length,'pays différents'],[top?top[1]+'×':'–',top?esc(top[0])+', le plus traversé':'pays le plus traversé'],[last?last.title:'–','dernier pays']]);
