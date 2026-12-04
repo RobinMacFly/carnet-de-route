@@ -41,8 +41,8 @@ header.band{padding-bottom:6px}
 .sb{height:184px;background:var(--blue);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;overflow:hidden}
 .sb .l{font-size:15px;opacity:.85}.sb .n{font-size:52px;font-weight:800;line-height:1.05;white-space:nowrap}.sb .s{font-size:15px;opacity:.9}
 .sb .viz{margin-top:auto}
-.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:#fff;padding:2px}.stk div{border-radius:5px}
-.lg{display:flex;gap:10px;font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
+.stk{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:3px;background:#fff;padding:3px;box-sizing:border-box}.stk div{border-radius:5px;min-width:6px}
+.lg{display:flex;gap:8px;font-size:11.5px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
 .dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#e9c46a}.dts svg.last .f{fill:#e9c46a}
 .spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#264653}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -176,7 +176,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='20 (3 déc.)';
+const APPV='21 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -279,7 +279,8 @@ function renderTop(){
  const ms=MODES.map(m=>({...m,t:of(m.k).reduce((s,r)=>s+(+r.min||0),0)})).filter(m=>m.t>0).sort((a,b)=>b.t-a.t);
  const longest=legs.slice().sort((a,b)=>(b.min||0)-(a.min||0))[0],trm=ms.find(m=>m.k==='train');
  SUM('sumTr','Heures passées à bouger',Math.round(tot/60)+' h',legs.length+' trajets · '+(Math.round(tot/60/24*10)/10).toLocaleString('fr-FR')+' jours non-stop',
-  `<div class="stk">${ms.map(m=>`<div style="flex:${m.t};background:${MC[m.k]}"></div>`).join('')}</div><div class="lg">${ms.slice(0,3).map(m=>`<span><b style="background:${MC[m.k]}"></b>${ML[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}${ms.length>3?`<span>+ ${ms.length-3} autre${ms.length>4?'s':''}</span>`:''}</div>`,
+  (()=>{const big=ms.filter((m,i)=>i<3&&m.t/tot>=.04),small=ms.filter(m=>!big.includes(m)),st=small.reduce((a,m)=>a+m.t,0);
+  return `<div class="stk">${big.map(m=>`<div style="flex:${m.t};background:${MC[m.k]}"></div>`).join('')}${st?`<div style="flex:${st};background:#9aa5ad"></div>`:''}</div><div class="lg">${big.map(m=>`<span><b style="background:${MC[m.k]}"></b>${ML[m.k]} ${Math.round(m.t/60)} h</span>`).join('')}${st?`<span><b style="background:#9aa5ad"></b>Autres ${Math.round(st/60)} h</span>`:''}</div>`})(),
   [[longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to||'?'):'plus long trajet'],[legs.length?fmt(Math.round(tot/legs.length)):'–','en moyenne par trajet'],[tot&&trm?Math.round(trm.t/tot*100)+' %':'–','du temps en train']]);
  const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n)cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
@@ -339,19 +340,19 @@ function renderBudget(){
  const L=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  let head='';
  if(L.length){const C=L.map(calc),tot=C.reduce((s,c)=>s+c.tot,0),days=C.reduce((s,c)=>s+c.days,0),pds=C.reduce((s,c)=>s+c.pd,0),pj=tot/pds,mx=Math.max(...C.map(c=>c.pj));
-  const mxm=L[C.indexOf(C.reduce((a,b)=>b.pj>a.pj?b:a))];
+  const mnm=L[C.indexOf(C.reduce((a,b)=>b.pj<a.pj?b:a))];
   $('sumBu').innerHTML='';SUMB(eur(pj,1),'sur '+days+' jours de voyage',`<div class="spk">${L.slice(-12).map((r,i,arr)=>{const c=C[L.length-arr.length+i];return `<div style="height:${38+62*c.pj/mx}%"><em>${Math.round(c.pj)}</em><span>${esc(MOIS[+String(r.month).slice(5)-1].slice(0,4).replace(/\.$/,''))}</span></div>`}).join('')}</div>`,
-   [[eur(tot),'dépensés au total'],[eur(pj*30.44),'par pers. et par mois'],[eur(C[L.indexOf(mxm)].pj,1),'mois le plus cher : '+esc(MOIS[+String(mxm.month).slice(5)-1])]]);
+   [[eur(tot),'dépensés au total'],[eur(pj*30.44),'par pers. et par mois'],[eur(C[L.indexOf(mnm)].pj,1),'mois le moins cher : '+esc(MOIS[+String(mnm.month).slice(5)-1])]]);
   head=`  <h2 class="sec">Mois par mois</h2>
   <ol class="list">${L.map((r,i)=>{const c=C[i];return `<li data-id="${esc(r.id)}" tabindex="0" class="mcard"><div><div class="t">${esc(mLabel(r.month))}${c.partial?` <span class="tag">${c.days} j</span>`:''}${c.sd?` <span class="tag">${c.sd} j solo</span>`:''}</div><div class="a">${eur(c.tot)} au total<br>${eur(c.pm)} par pers./mois</div></div><div class="r"><div class="big2">${eur(c.pj,1)}</div><div class="a">par pers./jour</div></div><div class="bar"><i style="width:${c.pj/mx*100}%"></i></div></li>`}).join('')}</ol>`}
- else{head='';SUMB('–','aucun mois saisi pour l\'instant','',[['–','dépensés au total'],['–','par pers. et par mois'],['–','mois le plus cher']])}
+ else{head='';SUMB('–','aucun mois saisi pour l\'instant','',[['–','dépensés au total'],['–','par pers. et par mois'],['–','mois le moins cher']])}
  const N=of('bnote').sort((a,b)=>String(a.month||'9999').localeCompare(String(b.month||'9999'))),nt=N.reduce((s,r)=>s+(+r.amount||0),0);
  const notes=`<h2 class="sec">À ne pas oublier${nt?` · ${eur(nt)}`:''}</h2><p class="small" style="margin:-6px 0 10px">Dépenses déjà payées ou prévues, à compter plus tard dans le bon mois.</p>`+
   (N.length?`<ol class="list">${N.map(r=>`<li data-id="${esc(r.id)}" tabindex="0" class="mrow"><div><div class="t">${esc(r.text)}</div><div class="a">${r.month?'à compter en '+esc(mLabel(r.month)):'mois à définir'}</div></div><div class="r"><div class="t">${r.amount!=null?eur(+r.amount):''}</div></div></li>`).join('')}</ol>`:'')+
   `<form class="add one" data-k="bnote" style="margin-top:10px">${fields('bnote')}<button class="pri" type="submit">Ajouter le rappel</button></form>`;
  $('budget').innerHTML=head+notes+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 const TITLES={transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
-function fitW(){document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
+function fitW(){document.querySelectorAll('.view.on .lg').forEach(l=>{let f=12;l.style.fontSize=f+'px';while(f>9.5&&l.scrollWidth>l.clientWidth+1){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
  while(f>11&&(w.scrollHeight>w.clientHeight+1||b.scrollWidth>b.clientWidth+1)){f--;b.style.fontSize=f+'px'}})}
 function showView(){requestAnimationFrame(fitW);$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
