@@ -105,7 +105,7 @@ form.one button.pri{width:100%;margin-top:2px}
 .grip svg{width:20px;height:20px;fill:currentColor}
 li.drag{position:relative;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.18);transform:scale(1.02);border-color:var(--blue)!important}
 form.add>button.pri{grid-column:1/-1}
-form.add:has(>input:only-of-type)>button.pri,form[data-k=frontiere]>button.pri{grid-column:auto}
+form.add:has(>input:only-of-type):not(:has(select))>button.pri{grid-column:auto}
 .reo{display:grid;justify-items:center;gap:6px;margin:18px 0 6px}.reo button{font-size:15px;color:var(--mut)}.reo button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 ol.list li.wg{grid-template-columns:2.2em minmax(0,1fr) auto 34px;padding-right:6px}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px;margin-bottom:12px}
@@ -126,6 +126,9 @@ ol.list li.wg{grid-template-columns:2.2em minmax(0,1fr) auto 34px;padding-right:
 .crit{margin-top:10px}.crit .k{font-size:14px;font-weight:600;display:flex;justify-content:space-between}
 .sc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:5px}.sc button{min-height:34px;padding:0;border-radius:7px;font-size:13px;background:var(--bg);border-color:var(--line)}.sc button.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
 .dlg .tl{font-size:13px;font-weight:700;color:var(--mut);margin-top:6px}
+.frow{grid-template-columns:1.9em minmax(0,1fr) auto!important}.frow.wg{grid-template-columns:1.9em minmax(0,1fr) auto 34px!important;padding-right:6px!important}
+.fr2{display:flex;align-items:center;gap:5px;flex-wrap:wrap;row-gap:2px;font-size:15px}.fr2 .fl{font-size:18px;line-height:1}.fr2 .to{white-space:nowrap}.fr2 .ar{color:var(--mut)}.fr2 .b{font-weight:700}
+.via{font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:10.5px;letter-spacing:-.01em}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -167,7 +170,7 @@ form:not(:has([name=solo]:checked)) label.solo{display:none}
   <section class="view" data-view="frontieres">
     <div class="sum" id="sumFr"></div>
     <div id="frForm"></div>
-    <div class="stamps" id="stamps"></div>
+    <div id="frList"></div>
   </section>
   <section class="view" data-view="budget">
     <div class="sum" id="sumBu"></div>
@@ -196,7 +199,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='25 (4 déc.)';
+const APPV='26 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -304,7 +307,7 @@ function renderTop(){
   [[longest?fmt(longest.min):'–',longest?'plus long : '+esc(longest.from)+' → '+esc(longest.to||'?'):'plus long trajet'],[legs.length?fmt(Math.round(tot/legs.length)):'–','en moyenne par trajet'],[tot&&trm?Math.round(trm.t/tot*100)+' %':'–','du temps en train']]);
  const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n)cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
- SUM('sumFr','Frontières passées',fr.length,'depuis le départ de Paris',`<div class="dts">${fr.slice(-34).map((r,i,a)=>`<svg viewBox="0 0 24 24" class="${i===a.length-1?'last':''}" aria-hidden="true"><path d="M6 22V3"/><path d="M6 4h12l-3 4.5L18 13H6z" class="f"/></svg>`).join('')}</div>`,
+ SUM('sumFr','Frontières passées',fr.length,fr.filter(r=>(r.via||'terre')==='terre').length+' par la terre · depuis Paris',`<div class="dts">${fr.slice(-34).map((r,i,a)=>`<svg viewBox="0 0 24 24" class="${i===a.length-1?'last':''}" aria-hidden="true"><path d="M6 22V3"/><path d="M6 4h12l-3 4.5L18 13H6z" class="f"/></svg>`).join('')}</div>`,
   [[Object.keys(cnt).length,'pays différents'],[top?top[1]+'×':'–',top?esc(top[0])+', le plus traversé':'pays le plus traversé'],[last?last.title:'–','dernier pays']]);
  const key=r=>(r.title||'').trim().toLowerCase(),lv=of('livre'),lr=lv.filter(r=>r.reader==='robin'),le=lv.filter(r=>r.reader==='eleonore');
  const er=new Set(le.map(key)),both=lr.filter(r=>er.has(key(r))).length,au={};
@@ -315,7 +318,7 @@ function renderTop(){
   BAR([[lr.length||0.001,'#e9c46a'],[le.length||0.001,'#f4a261']])+`<div class="lg"><span><b style="background:#e9c46a"></b>Robin ${lr.length}</span><span><b style="background:#f4a261"></b>Eléonore ${le.length}</span></div>`,
   [[both,'lus tous les deux'],[ta?ta[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier ajout · '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
- $('stamps').innerHTML=fr.length?fr.map((r,i)=>`<span class="stamp" role="button" tabindex="0" data-id="${esc(r.id)}" style="--sc:${STC[i%STC.length]};color:${STT[i%STT.length]};transform:rotate(${((i*37)%11)-5}deg)">${esc(r.title)}<small>n° ${i+1}</small></span>`).join(''):'<span class="empty">Aucune frontière pour l\'instant</span>';
+ if(!document.querySelector('#frList li.drag'))$('frList').innerHTML=fr.length?`<ol class="list" data-sort="fr">${fr.map((r,i)=>{const from=i?fr[i-1].title:'France',m=FM[r.via||'terre']||FM.terre;return `<li data-id="${esc(r.id)}" tabindex="0" class="frow${reorder?' wg':''}"><span class="num">${i+1}</span><div class="fr2"><span class="fl">${flag(from)}</span><span class="nm">${esc(from)}</span><span class="to"><span class="ar">→</span> <span class="fl">${flag(r.title)}</span> <span class="nm b">${esc(r.title)}</span></span></div><span class="via" style="color:${m[1]}">${m[0]}</span>${reorder?GRIP:''}</li>`}).join('')}</ol>`+(fr.length>1?`<div class="reo"><button type="button" data-reo="1" class="${reorder?'on':''}">${reorder?'Terminer':'Modifier l\'ordre des frontières'}</button>${reorder?'<span class="small">Glisse les lignes avec la poignée à droite</span>':''}</div>`:''):'<div class="empty">Aucune frontière pour l\'instant</div>';
 }
 function renderTabs(){$('tabs').innerHTML=`<button type="button" data-tab="all" class="${tab==='all'?'on':''}">Tous · ${legs().length}</button>`+MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -337,10 +340,13 @@ function fields(k,r={}){
  <label>Montant estimé (€, facultatif)<input name="amount" inputmode="decimal" placeholder="ex. 450" value="${r.amount!=null?esc(String(r.amount).replace('.',',')):''}"></label>
  <label>À compter dans le mois de<input name="month" type="month" value="${esc(r.month||'')}"></label>`;
  if(k==='livre')return `<select name="reader" aria-label="Lecteur"><option value="robin"${r.reader==='robin'?' selected':''}>Robin</option><option value="eleonore"${r.reader==='eleonore'?' selected':''}>Eléonore</option>${r.id?'':'<option value="both">Les deux</option>'}</select><input name="title" placeholder="Titre" required value="${esc(r.title)}"><input name="author" placeholder="Auteur" value="${esc(r.author)}">`;
- if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}">`;
+ if(k==='frontiere')return `<input name="title" placeholder="Pays d'entrée" required value="${esc(r.title)}"><select name="via" aria-label="Comment">${Object.entries(FM).map(([k2,v])=>`<option value="${k2}"${(r.via||'terre')===k2?' selected':''}>${v[0][0].toUpperCase()+v[0].slice(1)}</option>`).join('')}</select>`;
  const sel=(k==='leg'||(r.id&&isLeg(r)))?`<select name="mode" aria-label="Moyen de transport">${MODES.map(m=>`<option value="${m.k}"${(r.type||'train')===m.k?' selected':''}>${ML[m.k]}</option>`).join('')}</select>`:'';
  return `<input name="from" placeholder="Départ" required value="${esc(r.from)}"><input name="to" placeholder="Arrivée" value="${esc(r.to)}"><input name="dur" placeholder="Durée (ex. 4h30)" value="${r.min?esc(fmt(r.min).replace(/ /g,'')):''}">`+sel}
 let reorder=false;
+const ISO={"afghanistan":"AF","afrique du sud":"ZA","albanie":"AL","algerie":"DZ","allemagne":"DE","andorre":"AD","angola":"AO","arabie saoudite":"SA","argentine":"AR","armenie":"AM","australie":"AU","autriche":"AT","azerbaidjan":"AZ","bangladesh":"BD","belgique":"BE","benin":"BJ","bhoutan":"BT","bielorussie":"BY","birmanie":"MM","myanmar":"MM","bolivie":"BO","bosnie-herzegovine":"BA","botswana":"BW","bresil":"BR","brunei":"BN","bulgarie":"BG","burkina faso":"BF","cambodge":"KH","cameroun":"CM","canada":"CA","chili":"CL","chine":"CN","chypre":"CY","colombie":"CO","coree du sud":"KR","costa rica":"CR","croatie":"HR","cuba":"CU","danemark":"DK","egypte":"EG","emirats arabes unis":"AE","equateur":"EC","espagne":"ES","estonie":"EE","etats-unis":"US","ethiopie":"ET","fidji":"FJ","finlande":"FI","france":"FR","georgie":"GE","ghana":"GH","grece":"GR","guatemala":"GT","hongrie":"HU","hong-kong":"HK","hong kong":"HK","inde":"IN","indonesie":"ID","iran":"IR","irak":"IQ","irlande":"IE","islande":"IS","israel":"IL","italie":"IT","japon":"JP","jordanie":"JO","kazakhstan":"KZ","kenya":"KE","kirghizistan":"KG","kosovo":"XK","laos":"LA","lettonie":"LV","liban":"LB","lituanie":"LT","luxembourg":"LU","macedoine du nord":"MK","madagascar":"MG","malaisie":"MY","maldives":"MV","malte":"MT","maroc":"MA","mexique":"MX","moldavie":"MD","mongolie":"MN","montenegro":"ME","nepal":"NP","nicaragua":"NI","norvege":"NO","nouvelle-zelande":"NZ","oman":"OM","ouzbekistan":"UZ","pakistan":"PK","panama":"PA","paraguay":"PY","pays-bas":"NL","perou":"PE","philippines":"PH","pologne":"PL","portugal":"PT","qatar":"QA","republique tcheque":"CZ","tchequie":"CZ","roumanie":"RO","royaume-uni":"GB","russie":"RU","senegal":"SN","serbie":"RS","singapour":"SG","slovaquie":"SK","slovenie":"SI","sri lanka":"LK","suede":"SE","suisse":"CH","taiwan":"TW","tadjikistan":"TJ","tanzanie":"TZ","thailande":"TH","timor oriental":"TL","tunisie":"TN","turkmenistan":"TM","turquie":"TR","ukraine":"UA","uruguay":"UY","venezuela":"VE","vietnam":"VN","viet nam":"VN","zambie":"ZM","zimbabwe":"ZW","macao":"MO","papouasie-nouvelle-guinee":"PG","vanuatu":"VU","samoa":"WS","tonga":"TO","nouvelle-caledonie":"NC","polynesie francaise":"PF"};
+const flag=n=>{const k=String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');const c=ISO[k]||ISO[k.replace(/-/g,' ')]||ISO[k.replace(/ /g,'-')];return c?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🏳️'};
+const FM={terre:['voie terrestre','#2a9d8f'],avion:['avion','#e76f51'],mer:['bateau','#f4a261']};
 let me=ls.get('carnet-me','');const WHO={robin:'Robin',eleonore:'Eléonore'};
 const RUBS=[['paysage','Paysage'],['batiment','Bâtiment'],['ville','Ville'],['moment','Moment']];
 const CRIT=[['cuisine','Cuisine'],['paysage','Paysage'],['ville','Ville'],['transport','Transport'],['accueil','Accueil'],['prix','Prix'],['hebergement','Hébergement']];
@@ -454,14 +460,14 @@ function read(form,k){
   msg('');return o}
  if(k==='bnote'){o.text=(f.get('text')||'').trim();o.amount=num(f.get('amount'));o.month=f.get('month')||'';if(!o.text){msg('Écris de quoi il s\'agit.');return null}msg('');return o}
  if(k==='livre'){o.title=(f.get('title')||'').trim();o.author=(f.get('author')||'').trim();o.reader=f.get('reader')}
- else if(k==='frontiere')o.title=(f.get('title')||'').trim();
+ else if(k==='frontiere'){o.title=(f.get('title')||'').trim();o.via=f.get('via')||'terre'}
  else{if(f.get('mode'))o.type=f.get('mode');o.from=(f.get('from')||'').trim();o.to=(f.get('to')||'').trim();const m=parseDur(f.get('dur'));if(m===null){msg('Durée non comprise : écris par ex. 4h30, 45min ou 2');return null}o.min=m}
  msg('');return o}
 const nextN=k=>Math.max(0,...of(k).map(r=>+r.n||0))+1;
 
 /* ---------- événements ---------- */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;reorder=false;ls.set('carnet-tab',tab);renderTabs();renderPanel()});
-$('bnav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;if(reorder){reorder=false;renderPanel();renderBooks()}history.replaceState(null,'','#'+view);msg('');showView();window.scrollTo(0,0)});
+$('bnav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;if(reorder){reorder=false;renderPanel();renderBooks();renderTop()}history.replaceState(null,'','#'+view);msg('');showView();window.scrollTo(0,0)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){view=h;showView()}});
 document.querySelector('main').addEventListener('submit',e=>{
  const f=e.target.closest('form.add');if(!f)return;e.preventDefault();const k=f.dataset.k,o=read(f,k);if(!o)return;
@@ -471,11 +477,12 @@ document.querySelector('main').addEventListener('submit',e=>{
  if(k==='leg'||MODES.some(m=>m.k===k)){const mo=Math.max(0,...legs().map(r=>+r.o||0));put(uid(),{type:k==='leg'?'train':k,...o,o:mo+1});return}
  put(uid(),{...o,type:k,n:nextN(k)})});
 const close=()=>{$('over').classList.remove('show');edit=null};
-function moveTo(id,pos){const r=rows().find(x=>x.id===id);if(!r)return;const L=legs(),i=L.findIndex(x=>x.id===id),j=Math.max(0,Math.min(L.length-1,pos));if(i===j)return;
- const[x]=L.splice(i,1);L.splice(j,0,x);const t=Date.now();L.forEach((e,k)=>{if(e.o!==k+1){const{id:eid,...rest}=e;state.entries[eid]={...rest,o:k+1,u:t}}});commit();edit=rows().find(z=>z.id===id)||edit;posUI()}
-function posUI(){const b=$('posBox');if(!b||!edit)return;const L=legs(),i=L.findIndex(x=>x.id===edit.id);$('posIn').value=i+1;$('posTot').textContent=L.length;$('up').disabled=i<=0;$('down').disabled=i>=L.length-1}
+const plist=r=>isLeg(r)?legs():r.type==='livre'?of('livre').filter(x=>x.reader===r.reader):of(r.type);
+function moveTo(id,pos){const r=rows().find(x=>x.id===id);if(!r)return;const L=plist(r),F=isLeg(r)?'o':'n',i=L.findIndex(x=>x.id===id),j=Math.max(0,Math.min(L.length-1,pos));if(i===j)return;
+ const[x]=L.splice(i,1);L.splice(j,0,x);const t=Date.now();L.forEach((e,k)=>{if(e[F]!==k+1){const{id:eid,...rest}=e;state.entries[eid]={...rest,[F]:k+1,u:t}}});commit();edit=rows().find(z=>z.id===id)||edit;posUI()}
+function posUI(){const b=$('posBox');if(!b||!edit)return;const L=plist(edit),i=L.findIndex(x=>x.id===edit.id);$('posIn').value=i+1;$('posTot').textContent=L.length;$('up').disabled=i<=0;$('down').disabled=i>=L.length-1}
 function openEdit(id){const r=rows().find(x=>x.id===id);if(!r)return;edit=r;
- const mv=MODES.some(m=>m.k===r.type)&&view==='transport'&&tab==='all'&&reorder?`<div class="pos" id="posBox"><span>Position (tous trajets)</span><input id="posIn" type="number" inputmode="numeric" min="1" aria-label="Position dans la liste"><span>/ <b id="posTot"></b></span><button type="button" id="up" aria-label="Monter">↑</button><button type="button" id="down" aria-label="Descendre">↓</button></div>`:'';
+ const mv=reorder&&((isLeg(r)&&view==='transport'&&tab==='all')||r.type==='frontiere'||r.type==='livre')?`<div class="pos" id="posBox"><span>Position${isLeg(r)?' (tous trajets)':''}</span><input id="posIn" type="number" inputmode="numeric" min="1" aria-label="Position dans la liste"><span>/ <b id="posTot"></b></span><button type="button" id="up" aria-label="Monter">↑</button><button type="button" id="down" aria-label="Descendre">↓</button></div>`:'';
  $('dlg').innerHTML=`<h2>Modifier</h2>${fields(r.type,r)}${mv}<div class="row"><button type="button" id="del">Supprimer</button><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
  $('dlg').dataset.mode='edit';$('dlg').classList.toggle('one',r.type==='budget'||r.type==='bnote');$('over').classList.add('show');posUI()}
 const main=document.querySelector('main');let dragEnd=0;
@@ -497,13 +504,13 @@ main.addEventListener('pointerdown',e=>{
  const up=()=>{cancelAnimationFrame(raf);window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
   li.classList.remove('drag');li.style.transform='';dragEnd=Date.now();{const ids=[...ol.querySelectorAll('li[data-id]')].map(x=>x.dataset.id);if(ol.dataset.sort==='legs')applyOrder(ids);else applyBookOrder(ids)}};
  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)});
-main.addEventListener('click',e=>{const rb=e.target.closest('[data-reo]');if(rb){reorder=!reorder;renderPanel();renderBooks();if(!reorder)return;rb.scrollIntoView&&0;return}
+main.addEventListener('click',e=>{const rb=e.target.closest('[data-reo]');if(rb){reorder=!reorder;renderPanel();renderBooks();renderTop();if(!reorder)return;rb.scrollIntoView&&0;return}
  if(e.target.closest('.grip')||Date.now()-dragEnd<400)return;const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-id],.stamp[data-id]');if(li)openEdit(li.dataset.id)}});
 $('over').addEventListener('click',e=>{if(e.target.id==='over'||e.target.classList.contains('cancel'))close()});
 $('dlg').addEventListener('click',async e=>{
  if(e.target.id==='del'&&edit){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='Confirmer la suppression';return}const id=edit.id;close();del(id)}
- const mb=e.target.closest('#up,#down');if(mb&&edit){const i=legs().findIndex(x=>x.id===edit.id);moveTo(edit.id,i+(mb.id==='up'?-1:1));return}
+ const mb=e.target.closest('#up,#down');if(mb&&edit){const i=plist(edit).findIndex(x=>x.id===edit.id);moveTo(edit.id,i+(mb.id==='up'?-1:1));return}
  if(e.target.id==='syncNow'){close();sync()}
  if(e.target.id==='expBtn')doExport()});
 $('dlg').addEventListener('change',e=>{if(e.target.id==='posIn'&&edit){const v=parseInt(e.target.value,10);if(v>=1)moveTo(edit.id,v-1);else posUI()}});
@@ -544,7 +551,7 @@ function exportText(){
   out.push('- Livres : '+of('livre').filter(r=>r.reader==='robin').length+' pour Robin, '+of('livre').filter(r=>r.reader==='eleonore').length+' pour Eléonore');
   if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.pd,0);out.push('- Budget : '+eur(t)+' dépensés au total, soit '+eur(t/d,1)+'/pers/jour en moyenne')}
   out.push('')}
- sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Eléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);sec('Frontières passées',of('frontiere'),r=>r.title);
+ sec('Livres Robin',of('livre').filter(r=>r.reader==='robin'),bk);sec('Livres Eléonore',of('livre').filter(r=>r.reader==='eleonore'),bk);{const F=of('frontiere');sec('Frontières passées',F,r=>{const i=F.indexOf(r);return (i?F[i-1].title:'France')+' → '+r.title+' ('+(FM[r.via||'terre']||FM.terre)[0]+')'})}
  MODES.forEach(m=>{const L=legs().filter(r=>r.type===m.k),t=L.reduce((s,r)=>s+(+r.min||0),0);sec(m.l+(L.length?' ('+fmt(t)+')':''),L,leg)});
  const B=of('budget').sort((a,b)=>String(a.month).localeCompare(String(b.month)));
  if(B.length){out.push('Budget :');B.forEach(r=>{const c=calc(r);out.push(mLabel(r.month)+(c.partial?' ('+c.days+' jours)':'')+' : '+eur(c.tot)+' au total (commun '+eur(+r.commun||0)+' + perso '+eur(+r.perso||0)+(c.sd?' + solo '+c.sd+' j '+eur(+r.soloAmt||0):'')+') soit '+eur(c.pm)+'/pers/mois, '+eur(c.pj,1)+'/pers/jour')});out.push('')}
