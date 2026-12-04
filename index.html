@@ -126,9 +126,9 @@ ol.list li.wg{grid-template-columns:2.2em minmax(0,1fr) auto 34px;padding-right:
 .crit{margin-top:10px}.crit .k{font-size:14px;font-weight:600;display:flex;justify-content:space-between}
 .sc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:5px}.sc button{min-height:34px;padding:0;border-radius:7px;font-size:13px;background:var(--bg);border-color:var(--line)}.sc button.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
 .dlg .tl{font-size:13px;font-weight:700;color:var(--mut);margin-top:6px}
-.frow{grid-template-columns:1.9em minmax(0,1fr) auto!important}.frow.wg{grid-template-columns:1.9em minmax(0,1fr) auto 34px!important;padding-right:6px!important}
-.fr2{display:flex;align-items:center;gap:5px;flex-wrap:wrap;row-gap:2px;font-size:15px}.fr2 .fl{font-size:18px;line-height:1}.fr2 .to{white-space:nowrap}.fr2 .ar{color:var(--mut)}.fr2 .b{font-weight:700}
-.via{font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
+.frow{grid-template-columns:1.3em minmax(0,1fr) auto!important;gap:8px!important;padding:11px 10px 11px 10px!important}.frow.wg{grid-template-columns:1.3em minmax(0,1fr) auto 30px!important;padding-right:4px!important}
+.fr2{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:15px}.fr2 .fl{font-size:1.15em;line-height:1}.fr2 .ar{color:var(--mut);margin:0 1px}.fr2 .b{font-weight:700}
+.via{font-size:12px;font-weight:700;line-height:1.15;text-align:right}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:10.5px;letter-spacing:-.01em}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -199,7 +199,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='26 (4 déc.)';
+const APPV='27 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -318,7 +318,7 @@ function renderTop(){
   BAR([[lr.length||0.001,'#e9c46a'],[le.length||0.001,'#f4a261']])+`<div class="lg"><span><b style="background:#e9c46a"></b>Robin ${lr.length}</span><span><b style="background:#f4a261"></b>Eléonore ${le.length}</span></div>`,
   [[both,'lus tous les deux'],[ta?ta[0]:'–',ta?'auteur le plus lu ('+ta[1]+')':'auteur le plus lu'],[lastB?lastB.title:'–',lastB?'dernier ajout · '+lastBy:'dernier livre ajouté']]);
  $('frForm').innerHTML=`<form class="add" data-k="frontiere">${fields('frontiere')}<button class="pri" type="submit">Ajouter</button></form>`;
- if(!document.querySelector('#frList li.drag'))$('frList').innerHTML=fr.length?`<ol class="list" data-sort="fr">${fr.map((r,i)=>{const from=i?fr[i-1].title:'France',m=FM[r.via||'terre']||FM.terre;return `<li data-id="${esc(r.id)}" tabindex="0" class="frow${reorder?' wg':''}"><span class="num">${i+1}</span><div class="fr2"><span class="fl">${flag(from)}</span><span class="nm">${esc(from)}</span><span class="to"><span class="ar">→</span> <span class="fl">${flag(r.title)}</span> <span class="nm b">${esc(r.title)}</span></span></div><span class="via" style="color:${m[1]}">${m[0]}</span>${reorder?GRIP:''}</li>`}).join('')}</ol>`+(fr.length>1?`<div class="reo"><button type="button" data-reo="1" class="${reorder?'on':''}">${reorder?'Terminer':'Modifier l\'ordre des frontières'}</button>${reorder?'<span class="small">Glisse les lignes avec la poignée à droite</span>':''}</div>`:''):'<div class="empty">Aucune frontière pour l\'instant</div>';
+ if(!document.querySelector('#frList li.drag'))$('frList').innerHTML=fr.length?`<ol class="list" data-sort="fr">${fr.map((r,i)=>{const from=i?fr[i-1].title:'France',m=FM[r.via||'terre']||FM.terre;return `<li data-id="${esc(r.id)}" tabindex="0" class="frow${reorder?' wg':''}"><span class="num">${i+1}</span><div class="fr2"><span class="fl">${flag(from)}</span><span class="nm">${esc(from)}</span><span class="ar">→</span><span class="fl">${flag(r.title)}</span><span class="nm b">${esc(r.title)}</span></div><span class="via" style="color:${m[1]}">${m[0].replace(' ','<br>')}</span>${reorder?GRIP:''}</li>`}).join('')}</ol>`+(fr.length>1?`<div class="reo"><button type="button" data-reo="1" class="${reorder?'on':''}">${reorder?'Terminer':'Modifier l\'ordre des frontières'}</button>${reorder?'<span class="small">Glisse les lignes avec la poignée à droite</span>':''}</div>`:''):'<div class="empty">Aucune frontière pour l\'instant</div>';
 }
 function renderTabs(){$('tabs').innerHTML=`<button type="button" data-tab="all" class="${tab==='all'?'on':''}">Tous · ${legs().length}</button>`+MODES.map(t=>`<button type="button" data-tab="${t.k}" class="${t.k===tab?'on':''}">${t.l} · ${of(t.k).length}</button>`).join('')}
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -442,7 +442,7 @@ function renderBudget(){
   `<form class="add one" data-k="bnote" style="margin-top:10px">${fields('bnote')}<button class="pri" type="submit">Ajouter le rappel</button></form>`;
  $('budget').innerHTML=head+notes+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 const TITLES={transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
-function fitW(){document.querySelectorAll('.view.on .lg').forEach(l=>{let f=12;l.style.fontSize=f+'px';while(f>9.5&&l.scrollWidth>l.clientWidth-4){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
+function fitW(){document.querySelectorAll('.view.on .fr2').forEach(l=>{let f=15;l.style.fontSize=f+'px';while(f>10.5&&l.scrollWidth>l.clientWidth+1){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .lg').forEach(l=>{let f=12;l.style.fontSize=f+'px';while(f>9.5&&l.scrollWidth>l.clientWidth-4){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
  while(f>11&&(w.scrollHeight>w.clientHeight+1||b.scrollWidth>b.clientWidth+1)){f--;b.style.fontSize=f+'px'}})}
 function showView(){requestAnimationFrame(fitW);$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
