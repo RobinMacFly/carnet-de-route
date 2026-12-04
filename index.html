@@ -42,7 +42,7 @@ header.band{padding-bottom:6px}
 .sb .l{font-size:15px;opacity:.85}.sb .n{font-size:52px;font-weight:800;line-height:1.05;white-space:nowrap}.sb .s{font-size:15px;opacity:.9}
 .sb .viz{margin-top:auto}
 .stk{display:grid;height:16px;border-radius:8px;overflow:hidden;column-gap:3px;background:#fff;padding:3px;width:100%;box-sizing:border-box}.stk i{display:block;border-radius:5px;min-width:0}
-.lg{display:flex;gap:8px;font-size:11.5px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
+.lg{display:flex;gap:8px;font-size:11.5px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;border:1.5px solid #fff;box-sizing:border-box;vertical-align:-1px}
 .dts{display:flex;gap:3px 4px;flex-wrap:wrap;max-height:46px;overflow:hidden}.dts svg{width:17px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dts svg .f{fill:#fff}.dts svg.last{stroke:#e9c46a}.dts svg.last .f{fill:#e9c46a}
 .spk{display:flex;align-items:flex-end;gap:6px;height:36px;margin-bottom:15px}.spk em{position:absolute;top:2px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:#264653}.spk div{flex:1;background:rgba(255,255,255,.85);border-radius:4px 4px 0 0;position:relative;min-height:3px}.spk div span{position:absolute;bottom:-16px;left:-4px;right:-4px;text-align:center;font-size:10.5px;opacity:.85}
 .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -178,7 +178,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='23 (4 déc.)';
+const APPV='24 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
