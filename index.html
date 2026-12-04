@@ -111,8 +111,8 @@ ol.list li.wg{grid-template-columns:2.2em minmax(0,1fr) auto 34px;padding-right:
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px;margin-bottom:12px}
 .tcard h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tcard h3 button{min-height:36px;font-size:13px;padding:0 12px;color:var(--red);border-color:var(--line)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.who{font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:2px}
-.ti{display:grid;grid-template-columns:22px minmax(0,1fr);gap:7px;padding:6px 0;border-top:1px dashed var(--line)}.ti:first-of-type{border-top:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:0}.who{font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.ti{display:grid;grid-template-columns:22px minmax(0,1fr);gap:7px;padding:7px 0;border-top:1px dashed var(--line);align-content:start}.two>.who+.who+.ti,.two>.who+.who+.ti+.ti{border-top:0}
 .md{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff}
 .ti .t{font-size:14px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.ti .c{font-size:12px;color:var(--mut)}
 .nil{font-size:13px;color:var(--mut);font-style:italic;padding:6px 0}
@@ -203,7 +203,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='30 (4 déc.)';
+const APPV='31 (4 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -364,7 +364,7 @@ const topOf=(who,rub)=>state.entries['top-'+who+'-'+rub];
 const noteOf=(who,c)=>state.entries['note-'+who+'-'+slug(c)];
 const pavg=(n,k)=>{if(!n||!n.scores)return null;if(k&&k!=='all'){const v=n.scores[k];return v?+v:null}const v=Object.values(n.scores).filter(x=>x);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 let ncrit='all';
-const MEDAL=['#e9c46a','#9aa5ad','#f4a261'];
+const MEDAL=['#e9c46a','#9aa5ad','#f4a261','#2a9d8f','#2a9d8f'],NTOP=5;
 const BAR=segs=>{const t=segs.reduce((a,x)=>a+x[0],0)||1;return `<div class="stk" style="grid-template-columns:${segs.map(x=>(Math.max(x[0]/t,.015)).toFixed(4)+'fr').join(' ')}">${segs.map(x=>`<i style="background:${x[1]}"></i>`).join('')}</div>`};
 const GRIP='<span class="grip" aria-label="Déplacer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>';
 function item(r,i,extra=''){
@@ -392,12 +392,16 @@ function renderTops(){
  const topc=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
  let common=0;RUBS.forEach(([k])=>{const a=new Set(((topOf('robin',k)||{}).items||[]).filter(x=>x&&x.t).map(x=>nk(x.t)));((topOf('eleonore',k)||{}).items||[]).forEach(x=>{if(x&&x.t&&a.has(nk(x.t)))common++})});
  const last=all.sort((a,b)=>(b.u||0)-(a.u||0))[0];
- SUMX('sumTo','Tops remplis',(filled('robin')+filled('eleonore'))+' / '+RUBS.length*2,RUBS.length+' rubriques · un top 3 chacun',
+ SUMX('sumTo','Tops remplis',(filled('robin')+filled('eleonore'))+' / '+RUBS.length*2,RUBS.length+' rubriques · un top 5 chacun',
   `<div style="display:flex;gap:22px;font-size:15px"><span>Robin <b>${filled('robin')}/${RUBS.length}</b></span><span>Eléonore <b>${filled('eleonore')}/${RUBS.length}</b></span></div>`,
   [[topc?topc[0]:'–',topc?'pays le plus cité ('+topc[1]+' fois)':'pays le plus cité'],[common,'choix en commun'],[last?(RUBS.find(r=>r[0]===last.rub)||['',''])[1]:'–','dernière rubrique modifiée']]);
- const col=(w,k)=>{const t=topOf(w,k),it=((t||{}).items||[]).map((x,i)=>[x,i]).filter(([x])=>x&&x.t);
-  return `<div><div class="who">${WHO[w]}</div>${it.length?it.map(([x,i])=>`<div class="ti"><span class="md" style="background:${MEDAL[i]}">${i+1}</span><div><div class="t">${esc(x.t)}</div>${x.c?`<div class="c">${esc(x.c)}</div>`:''}</div></div>`).join(''):'<div class="nil">Pas encore rempli</div>'}</div>`};
- $('tops').innerHTML=RUBS.map(([k,l])=>`<div class="tcard"><h3>${l}<button type="button" data-top="${k}">Modifier mon top</button></h3><div class="two">${col('robin',k)}${col('eleonore',k)}</div></div>`).join('')}
+ const cell=(x,i)=>x&&x.t?`<div class="ti"><span class="md" style="background:${MEDAL[i]}">${i+1}</span><div><div class="t">${esc(x.t)}</div>${x.c?`<div class="c">${esc(x.c)}</div>`:''}</div></div>`:'<div></div>';
+ $('tops').innerHTML=RUBS.map(([k,l])=>{const R=((topOf('robin',k)||{}).items)||[],E=((topOf('eleonore',k)||{}).items)||[];
+  let n=0;for(let i=0;i<NTOP;i++)if((R[i]&&R[i].t)||(E[i]&&E[i].t))n=i+1;
+  const head=`<div class="who">Robin</div><div class="who">Eléonore</div>`;
+  const body=n?Array.from({length:n},(_,i)=>cell(R[i],i)+cell(E[i],i)).join(''):'<div class="nil">Pas encore rempli</div><div class="nil">Pas encore rempli</div>';
+  const nilR=n&&!R.some(x=>x&&x.t),nilE=n&&!E.some(x=>x&&x.t);
+  return `<div class="tcard"><h3>${l}<button type="button" data-top="${k}">Modifier mon top</button></h3><div class="two">${head}${nilR||nilE?Array.from({length:n},(_,i)=>(nilR?(i?'<div></div>':'<div class="nil">Pas encore rempli</div>'):cell(R[i],i))+(nilE?(i?'<div></div>':'<div class="nil">Pas encore rempli</div>'):cell(E[i],i))).join(''):body}</div></div>`}).join('')}
 function noteStats(k){
  return countries().map(c=>{const r=pavg(noteOf('robin',c),k),e=pavg(noteOf('eleonore',c),k);return{c,r,e,m:r!=null&&e!=null?(r+e)/2:null,one:r!=null?r:e}});}
 function renderNotes(){
@@ -418,7 +422,7 @@ function askMe(then){$('dlg').innerHTML=`<h2>Qui es-tu ?</h2><p class="small">Ce
 let pendingMe=null;
 function openTop(k){if(!me)return askMe(()=>openTop(k));const t=topOf(me,k),it=(t&&t.items)||[],C=countries(),L=(RUBS.find(r=>r[0]===k)||['',''])[1];
  const opt=v=>`<option value="">Pays</option>${C.map(c=>`<option${nk(c)===nk(v)?' selected':''}>${esc(c)}</option>`).join('')}${v&&!C.some(c=>nk(c)===nk(v))?`<option selected>${esc(v)}</option>`:''}`;
- $('dlg').innerHTML=`<h2>Mon top ${esc(L)}</h2><p class="small">${WHO[me]}</p>${[0,1,2].map(i=>`<div class="tl">${i?i+1+'e':'1er'}</div><input name="t${i}" placeholder="Ce qui t'a marqué" value="${esc((it[i]||{}).t)}"><select name="c${i}" aria-label="Pays">${opt((it[i]||{}).c)}</select>`).join('')}<div class="row"><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+ $('dlg').innerHTML=`<h2>Mon top ${esc(L)}</h2><p class="small">${WHO[me]}</p>${[0,1,2,3,4].map(i=>`<div class="tl">${i?i+1+'e':'1er'}</div><input name="t${i}" placeholder="Ce qui t'a marqué" value="${esc((it[i]||{}).t)}"><select name="c${i}" aria-label="Pays">${opt((it[i]||{}).c)}</select>`).join('')}<div class="row"><button type="button" class="cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
  $('dlg').dataset.mode='top';$('dlg').dataset.k=k;$('dlg').classList.add('one');$('over').classList.add('show')}
 let nDraft=null;
 function openNote(c){const mine=me?noteOf(me,c):null;nDraft={c,scores:{...((mine&&mine.scores)||{})}};drawNote()}
@@ -525,7 +529,7 @@ $('dlg').addEventListener('click',e=>{const m=e.target.closest('[data-me]');if(m
  if(e.target.closest('[data-askme]')){const c=nDraft&&nDraft.c;askMe(()=>openNote(c));return}
  const b=e.target.closest('[data-sc]');if(b&&nDraft){const[k,v]=b.dataset.sc.split(':');nDraft.scores[k]=nDraft.scores[k]===+v?null:+v;drawNote()}});
 $('dlg').addEventListener('submit',e=>{e.preventDefault();
- if($('dlg').dataset.mode==='top'){const f=new FormData(e.target),k=$('dlg').dataset.k,items=[0,1,2].map(i=>({t:(f.get('t'+i)||'').trim(),c:f.get('c'+i)||''}));close();
+ if($('dlg').dataset.mode==='top'){const f=new FormData(e.target),k=$('dlg').dataset.k,items=[0,1,2,3,4].map(i=>({t:(f.get('t'+i)||'').trim(),c:f.get('c'+i)||''}));close();
   const id='top-'+me+'-'+k;const prev=state.entries[id]||{};state.entries[id]={...prev,type:'top',who:me,rub:k,items,u:Date.now()};delete state.deleted[id];commit();return}
  if($('dlg').dataset.mode==='note'&&nDraft){const id='note-'+me+'-'+slug(nDraft.c),sc={};Object.entries(nDraft.scores).forEach(([k,v])=>{if(v)sc[k]=v});close();
   state.entries[id]={type:'note',who:me,country:nDraft.c,scores:sc,u:Date.now()};delete state.deleted[id];nDraft=null;commit();return}
