@@ -134,6 +134,9 @@ input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;displ
 input[type=month]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 label{min-width:0;max-width:100%}
 .dur .moon{width:15px;height:15px;fill:var(--mut);vertical-align:-2px;margin-right:4px}
+.skb{justify-self:center;border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;min-height:40px}
+.skipd{margin-top:16px;color:var(--mut);font-size:14px}.skipd summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+.skr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.skr button{min-height:36px;font-size:13px}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(4px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);font-size:10.5px;letter-spacing:-.01em}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -204,7 +207,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='34 (12 déc.)';
+const APPV='35 (12 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -403,10 +406,13 @@ function renderTops(){
   const body=n?Array.from({length:n},(_,i)=>cell(R[i],i)+cell(E[i],i)).join(''):'<div class="nil">Pas encore rempli</div><div class="nil">Pas encore rempli</div>';
   const nilR=n&&!R.some(x=>x&&x.t),nilE=n&&!E.some(x=>x&&x.t);
   return `<div class="tcard"><h3>${l}<button type="button" data-top="${k}">Modifier mon top</button></h3><div class="two">${head}${nilR||nilE?Array.from({length:n},(_,i)=>(nilR?(i?'<div></div>':'<div class="nil">Pas encore rempli</div>'):cell(R[i],i))+(nilE?(i?'<div></div>':'<div class="nil">Pas encore rempli</div>'):cell(E[i],i))).join(''):body}</div></div>`}).join('')}
+const skip=()=>((state.entries['notes-exclus']||{}).list)||[];
+const noteCountries=()=>countries().filter(c=>!skip().includes(nk(c)));
+function setSkip(c,on){const L=skip().filter(x=>x!==nk(c));if(on)L.push(nk(c));state.entries['notes-exclus']={type:'nskip',list:L,u:Date.now()};delete state.deleted['notes-exclus'];commit()}
 function noteStats(k){
- return countries().map(c=>{const r=pavg(noteOf('robin',c),k),e=pavg(noteOf('eleonore',c),k);return{c,r,e,m:r!=null&&e!=null?(r+e)/2:null,one:r!=null?r:e}});}
+ return noteCountries().map(c=>{const r=pavg(noteOf('robin',c),k),e=pavg(noteOf('eleonore',c),k);return{c,r,e,m:r!=null&&e!=null?(r+e)/2:null,one:r!=null?r:e}});}
 function renderNotes(){
- const C=countries(),S=noteStats('all'),both=S.filter(x=>x.m!=null).sort((a,b)=>b.m-a.m),best=both[0];
+ const C=noteCountries(),S=noteStats('all'),both=S.filter(x=>x.m!=null).sort((a,b)=>b.m-a.m),best=both[0];
  const cu=noteStats('cuisine').filter(x=>x.m!=null).sort((a,b)=>b.m-a.m)[0],dis=both.slice().sort((a,b)=>Math.abs(b.r-b.e)-Math.abs(a.r-a.e))[0];
  const top5=both.slice(0,6),mx=10;
  SUMX('sumNo','Pays préféré',best?best.c:'–',best?dec1(best.m)+' / 10 en moyenne à deux':'notez vos pays pour voir le classement',
@@ -417,7 +423,8 @@ function renderNotes(){
  const row=(x,i,half)=>`<div class="nrow${half?' half':''}" data-country="${esc(x.c)}" role="button" tabindex="0"><span class="rk">${half?'–':i+1}</span><div><div class="cn">${esc(x.c)}</div><div class="sub">Robin ${x.r!=null?dec1(x.r):'pas encore noté'} · Eléonore ${x.e!=null?dec1(x.e):'pas encore noté'}</div></div><div class="avg">${dec1(half?x.one:x.m)}${half?`<small>${x.r!=null?'Robin':'Eléonore'} seul${x.r!=null?'':'e'}</small>`:''}</div><div class="nb"><i style="width:${(half?x.one:x.m)*10}%"></i></div></div>`;
  $('notes').innerHTML=(B.length?B.map((x,i)=>row(x,i)).join(''):'<div class="empty">Aucun pays noté par vous deux pour l\'instant.</div>')+
   (H.length?`<div class="nsec">Notés par un seul de vous deux</div>`+H.map(x=>row(x,0,1)).join(''):'')+
-  (N.length?`<div class="nsec">À noter</div>`+N.map(x=>`<div class="nrow half" data-country="${esc(x.c)}" role="button" tabindex="0"><span class="rk">+</span><div><div class="cn">${esc(x.c)}</div><div class="sub">Touchez pour noter</div></div><div class="avg"></div></div>`).join(''):'')}
+  (N.length?`<div class="nsec">À noter</div>`+N.map(x=>`<div class="nrow half" data-country="${esc(x.c)}" role="button" tabindex="0"><span class="rk">+</span><div><div class="cn">${esc(x.c)}</div><div class="sub">Touchez pour noter</div></div><div class="avg"></div></div>`).join(''):'')+
+  (()=>{const X=countries().filter(c=>skip().includes(nk(c)));return X.length?`<details class="skipd"><summary>Pays non notés (${X.length})</summary>${X.map(c=>`<div class="skr"><span>${flag(c)} ${esc(c)}</span><button type="button" data-unskip="${esc(c)}">Remettre</button></div>`).join('')}</details>`:''})()}
 function askMe(then){$('dlg').innerHTML=`<h2>Qui es-tu ?</h2><p class="small">Ce téléphone enregistrera tes tops et tes notes à ton nom. Tu pourras changer dans Réglages.</p><div class="row" style="justify-content:stretch"><button type="button" data-me="robin" style="flex:1">Robin</button><button type="button" data-me="eleonore" style="flex:1">Eléonore</button></div><div class="row"><button type="button" class="cancel">Annuler</button></div>`;
  $('dlg').dataset.mode='me';$('dlg').classList.remove('one');pendingMe=then;$('over').classList.add('show')}
 let pendingMe=null;
@@ -432,7 +439,8 @@ function drawNote(){const c=nDraft.c,R=noteOf('robin',c),E=noteOf('eleonore',c),
  const tab=`<table class="ntab"><tr><th>Critère</th><th>Robin</th><th>Eléonore</th><th>Moy.</th></tr>${CRIT.map(([k,l])=>{const r=pavg(R,k),e=pavg(E,k);return `<tr><td>${l}</td><td${meCls('robin')}>${cell(R,k)}</td><td${meCls('eleonore')}>${cell(E,k)}</td><td>${r!=null&&e!=null?dec1((r+e)/2):'–'}</td></tr>`}).join('')}
   <tr class="tot"><td>Moyenne</td><td${meCls('robin')}>${cell(R)}</td><td${meCls('eleonore')}>${cell(E)}</td><td>${pavg(R)!=null&&pavg(E)!=null?dec1((pavg(R)+pavg(E))/2):'–'}</td></tr></table>`;
  const mine=me?CRIT.map(([k,l])=>`<div class="crit"><div class="k">${l}<span>${nDraft.scores[k]||'–'}</span></div><div class="sc">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button type="button" data-sc="${k}:${v}" class="${nDraft.scores[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join(''):`<p class="small">Indique qui tu es pour noter ce pays.</p><div class="row" style="justify-content:flex-start"><button type="button" data-askme="1">Je suis…</button></div>`;
- $('dlg').innerHTML=`<h2>${esc(c)}</h2>${tab}<h2 class="sec" style="margin:14px 0 0">Mes notes${me?' · '+WHO[me]:''}</h2>${mine}<div class="row"><button type="button" class="cancel">Annuler</button>${me?'<button class="pri" type="submit">Enregistrer</button>':''}</div>`;
+ const skb=`<button type="button" data-skip="${esc(c)}" class="skb">Ne pas noter ce pays</button>`;
+ $('dlg').innerHTML=`<h2>${esc(c)}</h2>${tab}<h2 class="sec" style="margin:14px 0 0">Mes notes${me?' · '+WHO[me]:''}</h2>${mine}<div class="row"><button type="button" class="cancel">Annuler</button>${me?'<button class="pri" type="submit">Enregistrer</button>':''}</div>${skb}`;
  $('dlg').dataset.mode='note';$('dlg').classList.remove('one');$('over').classList.add('show')}
 function SUMB(n,sub,viz,ws){const W=(b,t)=>`<div class="w"><b>${esc(b)}</b><span>${t}</span></div>`;$('sumBu').innerHTML=`<div class="sb"><div class="l">Coût moyen par personne et par jour</div><div class="n">${esc(n)}</div><div class="s">${sub}</div><div class="viz">${viz}</div></div><div class="w3">${ws.map(w=>W(w[0],w[1])).join('')}</div>`}
 function renderBudget(){
@@ -525,8 +533,10 @@ $('dlg').addEventListener('click',async e=>{
 $('dlg').addEventListener('change',e=>{if(e.target.id==='posIn'&&edit){const v=parseInt(e.target.value,10);if(v>=1)moveTo(edit.id,v-1);else posUI()}});
 main.addEventListener('click',e=>{const t=e.target.closest('[data-top]');if(t){openTop(t.dataset.top);return}
  const nc=e.target.closest('[data-nc]');if(nc){ncrit=nc.dataset.nc;renderNotes();return}
+ const un=e.target.closest('[data-unskip]');if(un){setSkip(un.dataset.unskip,false);return}
  const cr=e.target.closest('[data-country]');if(cr){openNote(cr.dataset.country)}});
 $('dlg').addEventListener('click',e=>{const m=e.target.closest('[data-me]');if(m){me=m.dataset.me;ls.set('carnet-me',me);close();const f=pendingMe;pendingMe=null;if(f)f();return}
+ const sk=e.target.closest('[data-skip]');if(sk){const c=sk.dataset.skip;close();nDraft=null;setSkip(c,true);return}
  if(e.target.closest('[data-askme]')){const c=nDraft&&nDraft.c;askMe(()=>openNote(c));return}
  const b=e.target.closest('[data-sc]');if(b&&nDraft){const[k,v]=b.dataset.sc.split(':');nDraft.scores[k]=nDraft.scores[k]===+v?null:+v;drawNote()}});
 $('dlg').addEventListener('submit',e=>{e.preventDefault();
