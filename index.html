@@ -207,7 +207,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='35 (12 déc.)';
+const APPV='36 (12 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -357,7 +357,7 @@ const flag=n=>{const k=String(n||'').trim().toLowerCase().normalize('NFD').repla
 const FM={terre:['voie terrestre','#2a9d8f'],avion:['avion','#e76f51'],mer:['bateau','#f4a261']};
 let me=ls.get('carnet-me','');const WHO={robin:'Robin',eleonore:'Eléonore'};
 const RUBS=[['paysage','Paysage'],['batiment','Bâtiment'],['ville','Ville'],['plage','Plage'],['plat','Plat'],['trajet','Trajet'],['moment','Moment']];
-const CRIT=[['cuisine','Cuisine'],['paysage','Paysage'],['ville','Ville'],['transport','Transport'],['accueil','Accueil'],['prix','Prix'],['hebergement','Hébergement']];
+const CRIT=[['cuisine','Cuisine'],['paysage','Paysage'],['ville','Ville'],['transport','Transport'],['accueil','Accueil'],['prix','Prix'],['hebergement','Hébergement'],['depaysement','Dépaysement']];
 const TERR=['hong-kong','hong kong','macao','macau','groenland','porto rico','nouvelle-calédonie','polynésie française','gibraltar','guam'];
 const nk=x=>String(x||'').trim().toLowerCase();
 const slug=x=>nk(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
