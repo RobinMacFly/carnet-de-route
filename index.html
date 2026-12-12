@@ -39,7 +39,7 @@ header.band{padding-bottom:6px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sum{margin:12px 0 18px}
 .sb{height:184px;background:var(--blue);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;overflow:hidden}
-.sb .l{font-size:15px;opacity:.85}.sb .n{font-size:52px;font-weight:800;line-height:1.05;white-space:nowrap}.sb .s{font-size:15px;opacity:.9}
+.sb .l{font-size:15px;opacity:.85}.sb .n{font-size:52px;font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden}.sb .s{font-size:15px;opacity:.9}
 .sb .viz{margin-top:auto}
 .stk{display:grid;height:16px;border-radius:8px;overflow:hidden;column-gap:3px;background:#fff;padding:3px;width:100%;box-sizing:border-box}.stk i{display:block;border-radius:5px;min-width:0}
 .lg{display:flex;gap:12px;font-size:12px;margin-top:7px;white-space:nowrap;overflow:hidden}.lg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;border:1.5px solid #fff;box-sizing:border-box;vertical-align:-1px}
@@ -207,7 +207,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/carnet-de-route-donnees',token:''});
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='36 (12 déc.)';
+const APPV='37 (12 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -392,13 +392,16 @@ function renderBooks(){
 function SUMX(id,l,n,sub,viz,ws){const W=(b,t)=>`<div class="w"><b${/^[\d\s,.%×€h/-]+( mois| min)?$/.test(String(b))?'':' class="t2"'}>${esc(b)}</b><span>${t}</span></div>`;$(id).innerHTML=`<div class="sb"><div class="l">${l}</div><div class="n">${esc(n)}</div><div class="s">${sub}</div><div class="viz">${viz}</div></div><div class="w3">${ws.map(w=>W(w[0],w[1])).join('')}</div>`}
 function renderTops(){
  const filled=w=>RUBS.filter(([k])=>{const t=topOf(w,k);return t&&(t.items||[]).some(x=>x&&x.t)}).length;
- const all=rows().filter(r=>r.type==='top'),cc={};all.forEach(t=>(t.items||[]).forEach(x=>{if(x&&x.c)cc[x.c]=(cc[x.c]||0)+1}));
- const topc=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
- let common=0;RUBS.forEach(([k])=>{const a=new Set(((topOf('robin',k)||{}).items||[]).filter(x=>x&&x.t).map(x=>nk(x.t)));((topOf('eleonore',k)||{}).items||[]).forEach(x=>{if(x&&x.t&&a.has(nk(x.t)))common++})});
- const last=all.sort((a,b)=>(b.u||0)-(a.u||0))[0];
- SUMX('sumTo','Tops remplis',(filled('robin')+filled('eleonore'))+' / '+RUBS.length*2,RUBS.length+' rubriques · un top 5 chacun',
-  `<div style="display:flex;gap:22px;font-size:15px"><span>Robin <b>${filled('robin')}/${RUBS.length}</b></span><span>Eléonore <b>${filled('eleonore')}/${RUBS.length}</b></span></div>`,
-  [[topc?topc[0]:'–',topc?'pays le plus cité ('+topc[1]+' fois)':'pays le plus cité'],[common,'choix en commun'],[last?(RUBS.find(r=>r[0]===last.rub)||['',''])[1]:'–','dernière rubrique modifiée']]);
+ const pts={},pw={robin:{},eleonore:{}},places=new Set();let common=0,sizes=0;
+ RUBS.forEach(([k])=>{const L={};['robin','eleonore'].forEach(w=>{const it=((topOf(w,k)||{}).items||[]);L[w]=it.filter(x=>x&&x.t);
+   it.forEach((x,i)=>{if(!x||!x.t)return;places.add(nk(x.t));if(x.c&&!TERR.includes(nk(x.c))){const v=5-i;pts[x.c]=(pts[x.c]||0)+v;pw[w][x.c]=(pw[w][x.c]||0)+v}})});
+  if(L.robin.length&&L.eleonore.length){const same=(p,q)=>{p=nk(p);q=nk(q);return p===q||(Math.min(p.length,q.length)>=4&&(p.includes(q)||q.includes(p)))};common+=L.eleonore.filter(x=>L.robin.some(y=>same(x.t,y.t))).length;sizes+=(L.robin.length+L.eleonore.length)/2}});
+ const rank=Object.entries(pts).sort((a,b)=>b[1]-a[1]),best=rank[0],mx=best?best[1]:1;
+ const fav=w=>{const e=Object.entries(pw[w]).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:null},fr=fav('robin'),fe=fav('eleonore');
+ const acc=sizes?Math.round(common/sizes*100):null;
+ SUMX('sumTo','Pays le plus marquant',best?best[0]:'–',best?best[1]+' pts · '+(filled('robin')+filled('eleonore'))+' / '+RUBS.length*2+' tops remplis':'remplissez vos tops pour voir le classement',
+  rank.length?`<div class="spk">${rank.slice(0,6).map(([c,v])=>`<div style="height:${30+70*v/mx}%"><em>${v}</em><span>${esc(c.length>6?c.slice(0,5)+'.':c)}</span></div>`).join('')}</div>`:'',
+  [[fr&&fe?(fr===fe?fr:fr+' · '+fe):(fr||fe||'–'),fr&&fe?(fr===fe?'pays préféré de vous deux':'préférés de Robin · Eléonore'):'pays préféré'],[places.size,'lieux différents cités'],[acc==null?'–':acc+' %','d\'accord ('+common+' choix en commun)']]);
  const cell=(x,i)=>x&&x.t?`<div class="ti"><span class="md" style="background:${MEDAL[i]}">${i+1}</span><div><div class="t">${esc(x.t)}</div>${x.c?`<div class="c">${esc(x.c)}</div>`:''}</div></div>`:'<div></div>';
  $('tops').innerHTML=RUBS.map(([k,l])=>{const R=((topOf('robin',k)||{}).items)||[],E=((topOf('eleonore',k)||{}).items)||[];
   let n=0;for(let i=0;i<NTOP;i++)if((R[i]&&R[i].t)||(E[i]&&E[i].t))n=i+1;
@@ -459,7 +462,7 @@ function renderBudget(){
   `<form class="add one" data-k="bnote" style="margin-top:10px">${fields('bnote')}<button class="pri" type="submit">Ajouter le rappel</button></form>`;
  $('budget').innerHTML=head+notes+`<h2 class="sec">Ajouter un mois</h2><form class="add one" data-k="budget">${fields('budget')}<button class="pri" type="submit">Enregistrer le mois</button></form>`}
 const TITLES={transport:'Transport',frontieres:'Frontières',budget:'Budget',livres:'Livres',tops:'Tops',notes:'Notes'};
-function fitW(){document.querySelectorAll('.view.on .fr2').forEach(l=>{let f=15;l.style.fontSize=f+'px';const need=()=>l.lastElementChild.getBoundingClientRect().right-l.getBoundingClientRect().left;while(f>10&&need()>l.clientWidth-5){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .lg').forEach(l=>{if(!l.lastElementChild)return;let f=12.5;l.style.fontSize=f+'px';const need=()=>l.lastElementChild.getBoundingClientRect().right-l.getBoundingClientRect().left;while(f>9.5&&need()>l.clientWidth-6){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
+function fitW(){document.querySelectorAll('.view.on .sb .n').forEach(n=>{let f=52;n.style.fontSize=f+'px';while(f>26&&n.scrollWidth>n.clientWidth){f-=2;n.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .fr2').forEach(l=>{let f=15;l.style.fontSize=f+'px';const need=()=>l.lastElementChild.getBoundingClientRect().right-l.getBoundingClientRect().left;while(f>10&&need()>l.clientWidth-5){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .lg').forEach(l=>{if(!l.lastElementChild)return;let f=12.5;l.style.fontSize=f+'px';const need=()=>l.lastElementChild.getBoundingClientRect().right-l.getBoundingClientRect().left;while(f>9.5&&need()>l.clientWidth-6){f-=.5;l.style.fontSize=f+'px'}});document.querySelectorAll('.view.on .w').forEach(w=>{const b=w.querySelector('b');if(!b)return;let f=20;b.style.fontSize=f+'px';
  while(f>11&&(w.scrollHeight>w.clientHeight+1||b.scrollWidth>b.clientWidth+1)){f--;b.style.fontSize=f+'px'}})}
 function showView(){requestAnimationFrame(fitW);$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
