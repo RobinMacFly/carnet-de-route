@@ -208,7 +208,7 @@ let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/voyage-stats-donnees',token:''});
 if(cfg.repo==='RobinMacFly/carnet-de-route-donnees'){cfg.repo='RobinMacFly/voyage-stats-donnees';ls.set('carnet-cfg',cfg)} /* dépôt renommé le 15 déc. 2026 */
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='40 (15 déc.)';
+const APPV='41 (15 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -317,7 +317,7 @@ function renderTop(){
  const fr=of('frontiere'),cnt={};fr.forEach(r=>{const n=(r.title||'').trim();if(n&&!TERR.includes(nk(n)))cnt[n]=(cnt[n]||0)+1});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],last=fr[fr.length-1];
  SUM('sumFr','Frontières passées',fr.length,fr.filter(r=>(r.via||'terre')==='terre').length+' par la terre · depuis Paris',`<div class="dts">${fr.slice(-34).map((r,i,a)=>`<svg viewBox="0 0 24 24" class="${i===a.length-1?'last':''}" aria-hidden="true"><path d="M6 22V3"/><path d="M6 4h12l-3 4.5L18 13H6z" class="f"/></svg>`).join('')}</div>`,
-  [[Object.keys(cnt).length,'pays différents'],[top?top[1]+'×':'–',top?esc(top[0])+', le plus traversé':'pays le plus traversé'],[last?last.title:'–','dernier pays']]);
+  [[new Set(['france',...Object.keys(cnt).map(nk)]).size,'pays différents'],[top?top[1]+'×':'–',top?esc(top[0])+', le plus traversé':'pays le plus traversé'],[last?last.title:'–','dernier pays']]);
  const key=r=>(r.title||'').trim().toLowerCase(),lv=of('livre'),lr=lv.filter(r=>r.reader==='robin'),le=lv.filter(r=>r.reader==='eleonore');
  const er=new Set(le.map(key)),both=lr.filter(r=>er.has(key(r))).length,au={};
  lv.forEach(r=>{const a=(r.author||'').trim();if(a)au[a]=(au[a]||0)+1});const ta=Object.entries(au).sort((a,b)=>b[1]-a[1])[0];
@@ -570,7 +570,7 @@ function exportText(){
  const sec=(t,L,f)=>{out.push(t+' :');L.forEach((r,i)=>out.push((i+1)+'. '+f(r)));out.push('')};
  {const lg=rows().filter(r=>MODES.some(m=>m.k===r.type)),tm=lg.reduce((s,r)=>s+(+r.min||0),0),fr=of('frontiere'),B=of('budget');
   out.push('En résumé :');out.push('- '+lg.length+' trajets, '+fmt(tm)+' de transport');
-  out.push('- '+fr.length+' frontières passées, '+new Set(fr.map(r=>(r.title||'').trim().toLowerCase())).size+' pays différents');
+  out.push('- '+fr.length+' frontières passées, '+new Set(['france',...fr.map(r=>nk((r.title||'').trim())).filter(n=>n&&!TERR.includes(n))]).size+' pays différents');
   out.push('- Livres : '+of('livre').filter(r=>r.reader==='robin').length+' pour Robin, '+of('livre').filter(r=>r.reader==='eleonore').length+' pour Eléonore');
   if(B.length){const C=B.map(calc),t=C.reduce((s,c)=>s+c.tot,0),d=C.reduce((s,c)=>s+c.pd,0);out.push('- Budget : '+eur(t)+' dépensés au total, soit '+eur(t/d,1)+'/pers/jour en moyenne')}
   out.push('')}
