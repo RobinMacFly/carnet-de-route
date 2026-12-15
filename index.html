@@ -74,12 +74,12 @@ ol.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .cols h3{margin:0 0 8px;font-size:17px}
 .msg{padding:10px 14px;border-radius:12px;background:var(--yel);color:#1a1a1a;margin-bottom:14px;display:none}
-.over{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.over{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 48px) 16px calc(env(safe-area-inset-bottom) + 16px);z-index:9}
 .over.show{display:flex}
-.dlg{background:var(--card);border-radius:18px;padding:18px;width:min(460px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
+.dlg{background:var(--card);border-radius:18px;padding:18px;width:min(460px,100%);display:grid;gap:10px;max-height:100%;overflow:auto;box-sizing:border-box}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .dlg{position:relative}.dlg>h2:first-of-type{padding-right:40px}
-.xbtn{position:absolute;top:12px;right:12px;width:32px;min-height:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center}
+.xbtn{position:absolute;top:12px;right:12px;width:32px;min-height:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;z-index:1}
 .empty{color:var(--mut);padding:14px}
 textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:none}
 .small{font-size:13px;color:var(--mut);margin:0}
@@ -210,7 +210,7 @@ let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/voyage-stats-donnees',token:''});
 if(cfg.repo==='RobinMacFly/carnet-de-route-donnees'){cfg.repo='RobinMacFly/voyage-stats-donnees';ls.set('carnet-cfg',cfg)} /* dépôt renommé le 15 déc. 2026 */
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='42 (15 déc.)';
+const APPV='43 (15 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
