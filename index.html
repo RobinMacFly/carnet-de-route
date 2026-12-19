@@ -210,7 +210,7 @@ let state=ls.get('carnet-state',null)||JSON.parse($('seed').textContent);
 let cfg=ls.get('carnet-cfg',{repo:'RobinMacFly/voyage-stats-donnees',token:''});
 if(cfg.repo==='RobinMacFly/carnet-de-route-donnees'){cfg.repo='RobinMacFly/voyage-stats-donnees';ls.set('carnet-cfg',cfg)} /* dépôt renommé le 15 déc. 2026 */
 let pending=ls.get('carnet-pending',0),lastSync=ls.get('carnet-last',0),syncState='idle',syncErr='';
-const APPV='43 (15 déc.)';
+const APPV='44 (19 déc.)';
 const VIEWS=['transport','frontieres','budget','livres','tops','notes'];
 let tab=ls.get('carnet-tab','all'),view='transport',edit=null,syncing=false,again=false;
 if(tab!=='all'&&!MODES.some(m=>m.k===tab))tab='all';
@@ -285,7 +285,7 @@ async function sync(){
    else if(r.status===404){if(await ensureBranch())continue}
    else throw new Error('http'+r.status);
    const sent=pending,merged=merge(state,remote);
-   state=merge(state,merged);ls.set('carnet-state',state);render();
+   const before=stable(state);state=merge(state,merged);ls.set('carnet-state',state);if(stable(state)!==before)softRender();
    if(stable(merged)===stable(remote)){pending=Math.max(0,pending-sent);break}
    const p=await gh(`/repos/${cfg.repo}/contents/${FILE}`,{method:'PUT',body:JSON.stringify({message:'Carnet : mise à jour',content:enc(JSON.stringify(merged)),branch:BR,...(sha?{sha}:{})})});
    if(p.ok){pending=Math.max(0,pending-sent);break}
@@ -470,6 +470,23 @@ function fitW(){document.querySelectorAll('.view.on .sb .n').forEach(n=>{let f=5
 function showView(){requestAnimationFrame(fitW);$('title').textContent=TITLES[view]||'Carnet';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view))}
+/* Ne jamais effacer ce qu'on est en train de saisir : la synchro ne redessine que si les données ont changé,
+   attend que le clavier soit fermé, et remet les valeurs tapées dans les formulaires. */
+let needRender=false,updateReady=false;
+const fkey=(f,el)=>((f.closest('[id]')||{}).id||'')+'|'+(f.dataset.k||'')+'|'+el.name;
+const fforms=()=>[...document.querySelectorAll('form')].filter(f=>f.id!=='dlg');
+function typing(){const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea,select'))}
+function dirty(){if(document.getElementById('over')?.classList.contains('show'))return true;
+ return fforms().some(f=>[...f.elements].some(el=>el.name&&(el.type==='checkbox'?el.checked!==el.defaultChecked:el.tagName==='SELECT'?[...el.options].some(o=>o.selected!==o.defaultSelected):el.value!==el.defaultValue)))}
+function snapForms(){const s={};fforms().forEach(f=>[...f.elements].forEach(el=>{if(!el.name)return;
+ if(el.type==='checkbox'){if(el.checked!==el.defaultChecked)s[fkey(f,el)]={c:el.checked}}
+ else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.selected!==o.defaultSelected))s[fkey(f,el)]={v:el.value}}
+ else if(el.value!==el.defaultValue)s[fkey(f,el)]={v:el.value}}));return s}
+function restoreForms(s){if(!Object.keys(s).length)return;fforms().forEach(f=>[...f.elements].forEach(el=>{const x=el.name&&s[fkey(f,el)];if(!x)return;
+ if('c' in x){el.checked=x.c;el.dispatchEvent(new Event('change',{bubbles:true}))}else el.value=x.v}))}
+function renderKeep(){const s=snapForms();render();restoreForms(s)}
+function softRender(){if(typing()){needRender=true;return}renderKeep()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(needRender&&!typing()){needRender=false;renderKeep()}},300));
 function render(){renderTop();renderTabs();renderPanel();renderBooks();renderBudget();renderTops();renderNotes();showView()}
 window.addEventListener('resize',()=>requestAnimationFrame(fitW));
 function read(form,k){
@@ -590,10 +607,11 @@ async function doExport(){const txt=exportText(),ta=$('expTxt'),b=$('expBtn');ta
 
 window.addEventListener('online',sync);
 window.addEventListener('offline',()=>{syncState='offline';showSync()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+document.addEventListener('visibilitychange',()=>{if(updateReady&&!dirty()){location.reload();return}if(document.visibilityState==='visible')sync()});
 setInterval(()=>{if(document.visibilityState==='visible')sync();else showSync()},30000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
- let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&navigator.serviceWorker.controller){reloaded=true;location.reload()}})}
+ // nouvelle version : rechargement seulement quand l'appli passe en arrière-plan (ou revient), jamais pendant une saisie
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(navigator.serviceWorker.controller)updateReady=true})}
 if(!cfg.token)ensureOrder();
 render();showSync();sync();
 }
